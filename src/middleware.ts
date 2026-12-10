@@ -27,6 +27,10 @@ export async function middleware(req: NextRequest) {
     to.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(to);
   }
+  if (data.user && path.startsWith("/admin")) {
+    const { data: prof } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+    if (prof?.role !== "admin") return NextResponse.redirect(new URL("/", req.url));
+  }
   return res;
 }
 

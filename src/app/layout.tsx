@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import { localBusinessLd, organizationLd } from "@/lib/business";
+import { ogImage } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Outfit } from "next/font/google";
 import "./globals.css";
@@ -5,6 +8,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { Analytics } from "@/components/analytics/Analytics";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 
 const baloo = Baloo_2({
@@ -25,6 +29,7 @@ export const metadata: Metadata = {
   title: "INIPPU | South Indian sweets, made with real ghee",
   description:
     "Mysore Pak, Palkova, Halwa and Laddu from the towns that invented them. Real ghee, loud flavor, delivered fresh.",
+  openGraph: { siteName: "INIPPU", locale: "en_IN", type: "website", images: [ogImage("INIPPU")] },
 };
 
 export const viewport: Viewport = {
@@ -38,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${baloo.variable} ${outfit.variable}`}>
       <body>
+        <JsonLd data={organizationLd} />
+        {localBusinessLd && <JsonLd data={localBusinessLd} />}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-cream focus:px-5 focus:py-3 focus:text-ink"
@@ -50,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BottomNav />
         <CartDrawer />
         <WhatsAppFab />
+        <Analytics />
       </body>
     </html>
   );

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { CategoryBrowser } from "@/components/shop/CategoryBrowser";
 import { getCatalog } from "@/lib/shop/queries";
 import { Hero } from "@/components/home/Hero";
@@ -14,6 +16,12 @@ import { SHOWCASE } from "@/lib/showcase";
 import { getShowcaseCards } from "@/lib/shop/showcase-data";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = pageMeta(
+  "South Indian sweets, made with real ghee",
+  "Order Mysore Pak, Palkova, Halwa and Laddu online. Real ghee, loud flavor, delivered fresh.",
+  "/",
+);
 
 const LINEUP = [
   "cashew-mysore-pak", "classic-palkova", "tirunelveli-halwa", "motichoor-laddu", "badam-halwa",

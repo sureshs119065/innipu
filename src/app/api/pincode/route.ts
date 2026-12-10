@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { allow } from "@/lib/rate-limit";
 import { pincodeSchema } from "@/lib/validators/shop";
 import { getShelfLife } from "@/lib/shop/queries";
 import { estimateTransitDays } from "@/lib/shop/delivery";
 
 export async function GET(req: Request) {
+  if (!(await allow(req, "pincode", 40, 60))) {
+    return NextResponse.json({ ok: false, message: "Too many requests. Wait a moment." }, { status: 429 });
+  }
   const u = new URL(req.url);
   const parsed = pincodeSchema.safeParse({ pin: u.searchParams.get("pin"), slug: u.searchParams.get("slug") });
   if (!parsed.success) {

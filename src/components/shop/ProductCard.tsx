@@ -1,3 +1,4 @@
+import { ProductName } from "@/components/i18n/T";
 import Image from "next/image";
 import Link from "next/link";
 import { FLAVORS } from "@/lib/flavors";
@@ -35,7 +36,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           )}
         </div>
         <div className="space-y-0.5 p-3">
-          <h3 className="font-display text-lg font-bold leading-tight">{p.name}</h3>
+          <h3 className="font-display text-lg font-bold leading-tight"><ProductName name={p.name} /></h3>
           {p.town && <p className="text-sm text-ink/70">{p.town}</p>}
           <p className="pt-1 font-semibold">From {formatINR(minPrice(p))}</p>
         </div>

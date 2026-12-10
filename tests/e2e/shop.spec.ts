@@ -27,7 +27,8 @@ test("product page: sticky Add to Cart opens the cart", async ({ page }) => {
   const box = await add.boundingBox();
   expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(box!.height).toBeGreaterThanOrEqual(44);
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toMatch(/"@type":\s*"Product"/);
   test.skip(!(await add.isEnabled()), "sold out");
   await add.click();
   await expect(page.getByRole("dialog", { name: "Your cart" })).toBeVisible();

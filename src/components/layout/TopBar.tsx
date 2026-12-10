@@ -1,3 +1,4 @@
+import { LangToggle } from "@/components/i18n/LangToggle";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { DesktopNav } from "./DesktopNav";
@@ -36,6 +37,7 @@ export function TopBar() {
           </button>
         </form>
         <div className="ml-auto flex items-center">
+          <LangToggle />
           <SectionMenu />
           <DesktopNav />
         </div>

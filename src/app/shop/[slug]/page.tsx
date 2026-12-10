@@ -1,3 +1,6 @@
+import { ProductName } from "@/components/i18n/T";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE, breadcrumbLd, pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,18 +14,12 @@ import { getProductBySlug, getReviewStats } from "@/lib/shop/queries";
 type Params = Promise<{ slug: string }>;
 
 export const revalidate = 300;
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
   if (!p) return { title: "Not found | INIPPU" };
   const desc = `${cleanDescription(p.description)} ${p.town ? `Made in ${p.town}.` : ""} Real ghee, packed fresh.`.trim();
-  return {
-    title: `${p.name} | INIPPU`,
-    description: desc,
-    alternates: { canonical: `/shop/${p.slug}` },
-    openGraph: { title: p.name, description: desc, type: "website", url: `/shop/${p.slug}`, images: p.imageUrl ? [p.imageUrl] : undefined },
-  };
+  return pageMeta(p.name, desc, `/shop/${p.slug}`, p.imageUrl);
 }
 
 const rupees = (paise: number) => (paise / 100).toFixed(2);
@@ -58,7 +55,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-44 pt-4 lg:px-8 lg:pb-16">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <JsonLd data={ld} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["Shop", "/shop"], [p.name, `/shop/${p.slug}`]])} />
       <Link href="/shop" className="inline-flex min-h-touch items-center gap-1 text-base font-medium text-silk-700">
         <ChevronLeft size={20} aria-hidden /> Shop
       </Link>
@@ -72,7 +70,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <div className="mt-5 lg:mt-0">
         {p.isDemo && <p className="mb-2 inline-block rounded-full bg-flavor-mysore px-3 py-0.5 text-sm font-semibold text-ink">Demo data</p>}
-        <h1 className="font-display text-4xl font-extrabold">{p.name}</h1>
+        <h1 className="font-display text-4xl font-extrabold"><ProductName name={p.name} /></h1>
         {(p.town || p.originShop) && (
           <p className="mt-1 text-base text-ink/80">
             {[p.originShop, p.town].filter(Boolean).join(" · ")}

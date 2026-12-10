@@ -1,3 +1,5 @@
+import { T } from "@/components/i18n/T";
+import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { X } from "lucide-react";
@@ -16,9 +18,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const f = parseShopParams(await searchParams);
   const filtered = Boolean(f.q) || activeFilterCount(f) > 0 || f.sort !== "popular";
   return {
-    title: f.q ? `Search: ${f.q} | INIPPU` : "Shop South Indian sweets | INIPPU",
-    description: "Mysore Pak, Palkova, Halwa and Laddu from the towns that invented them. Real ghee, packed fresh.",
-    alternates: { canonical: "/shop" },
+    ...pageMeta(
+      f.q ? `Search: ${f.q}` : "Shop South Indian sweets",
+      "Mysore Pak, Palkova, Halwa and Laddu from the towns that invented them. Real ghee, packed fresh.",
+      "/shop",
+    ),
     robots: filtered ? { index: false, follow: true } : undefined,
   };
 }
@@ -43,7 +47,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
 
   return (
     <div className="mx-auto max-w-screen-xl px-4 pb-10 pt-6">
-      <h1 className="mb-4 font-display text-4xl font-extrabold">{filters.q ? `Results for “${filters.q}”` : "Shop"}</h1>
+      <h1 className="mb-4 font-display text-4xl font-extrabold">{filters.q ? `Results for “${filters.q}”` : <T en="Shop" ta="கடை" />}</h1>
       <FilterBar key={buildQuery(filters)} filters={filters} towns={towns} dietary={dietary} />
 
       {active.length > 0 && (

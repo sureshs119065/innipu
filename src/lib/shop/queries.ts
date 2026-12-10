@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { getPublicClient } from "@/lib/supabase/public";
 import { productImage } from "@/lib/product-images";
 import { MOCK_CATALOG, isMockData } from "@/lib/shop/mock-catalog";
@@ -12,8 +13,7 @@ type ProductRow = {
   shelf_life_days: number; image_url: string | null; is_demo: boolean; created_at: string; variants: VariantRow[];
 };
 
-export const getCatalog = cache(async (): Promise<Product[]> => {
-  if (isMockData()) return MOCK_CATALOG;
+const loadCatalog = async (): Promise<Product[]> => {
   const sb = getPublicClient();
   if (!sb) return [];
   const { data, error } = await sb
@@ -62,7 +62,11 @@ export const getCatalog = cache(async (): Promise<Product[]> => {
         })),
     }))
     .filter((p) => p.variants.length > 0);
-});
+};
+
+const cachedCatalog = unstable_cache(loadCatalog, ["catalog-v1"], { tags: ["catalog"], revalidate: 300 });
+
+export const getCatalog = cache(async (): Promise<Product[]> => (isMockData() ? MOCK_CATALOG : cachedCatalog()));
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   return (await getCatalog()).find((p) => p.slug === slug) ?? null;
@@ -74,6 +78,7 @@ export async function getShelfLife(slug: string): Promise<number | null> {
 
 export async function getReviewStats(productId: string): Promise<{ count: number; avg: number }> {
   if (isMockData()) {
+    if (process.env.NODE_ENV === "production") return { count: 0, avg: 0 };
     const r = mockReviewsFor(productId);
     return r.length ? { count: r.length, avg: r.reduce((n, x) => n + x.rating, 0) / r.length } : { count: 0, avg: 0 };
   }

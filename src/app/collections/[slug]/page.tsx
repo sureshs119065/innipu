@@ -1,3 +1,6 @@
+import { T } from "@/components/i18n/T";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +11,11 @@ import { getCatalog } from "@/lib/shop/queries";
 
 type Params = Promise<{ slug: string }>;
 
+const TAMIL: Record<string, string> = {
+  diwali: "தீபாவளி", pongal: "பொங்கல்", "karthigai-deepam": "கார்த்திகை தீபம்",
+  "tamil-new-year": "தமிழ் புத்தாண்டு", "return-gifts": "திருப்பிப் பரிசுகள்",
+};
+
 export function generateStaticParams() {
   return FESTIVALS.map((f) => ({ slug: f.slug }));
 }
@@ -17,11 +25,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const f = FESTIVALS.find((x) => x.slug === slug);
   if (!f) return { title: "Not found | INIPPU" };
-  return {
-    title: `${f.name} sweets | INIPPU`,
-    description: `${f.tagline} South Indian sweets for ${f.name}, made with real ghee.`,
-    alternates: { canonical: `/collections/${f.slug}` },
-  };
+  return pageMeta(`${f.name} sweets`, `${f.tagline} South Indian sweets for ${f.name}, made with real ghee.`, `/collections/${f.slug}`);
 }
 
 export default async function CollectionPage({ params }: { params: Params }) {
@@ -32,8 +36,9 @@ export default async function CollectionPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-screen-xl px-4 pb-10 pt-6">
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["Shop", "/shop"], [f.name, `/collections/${f.slug}`]])} />
       <header className="mb-6 rounded-card p-6 text-ink" style={{ background: f.color }}>
-        <h1 className="font-display text-4xl font-extrabold">{f.name}</h1>
+        <h1 className="font-display text-4xl font-extrabold"><T en={f.name} ta={TAMIL[f.slug] ?? f.name} /></h1>
         <p className="mt-1 text-lg font-medium">{f.tagline}</p>
         <FestivalCountdown festival={f} />
       </header>

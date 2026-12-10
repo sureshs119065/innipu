@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { selectSubtotal, useCart, type CartLine } from "@/stores/cart";
 import { formatINR } from "@/lib/format";
 import { COD_FEE_PAISE, STATES } from "@/lib/checkout/constants";
+import { inr, trackEvent } from "@/lib/analytics";
 import { payWithRazorpay } from "@/lib/razorpay/client";
 import type { QuoteResponse } from "@/types/checkout";
 
@@ -45,6 +46,16 @@ export function CheckoutForm() {
     if (useCart.persist.hasHydrated()) setReady(true);
     return useCart.persist.onFinishHydration(() => setReady(true));
   }, []);
+
+  const began = useRef(false);
+  useEffect(() => {
+    if (!ready || began.current || lines.length === 0) return;
+    began.current = true;
+    trackEvent("begin_checkout", {
+      value: inr(localSubtotal),
+      items: lines.map((l) => ({ item_id: l.variantId, item_name: l.name, item_variant: l.label, price: inr(l.unitPaise), quantity: l.qty })),
+    });
+  }, [ready, lines, localSubtotal]);
 
   const apiLines = useMemo(() => toApiLines(lines), [lines]);
   const pinOk = /^[1-9][0-9]{5}$/.test(f.pincode);
@@ -122,6 +133,11 @@ export function CheckoutForm() {
         session.current = s;
       }
       if (!s.razorpay) {
+        trackEvent("purchase", {
+          transaction_id: s.orderNumber,
+          value: inr(quote?.totalPaise ?? localSubtotal),
+          items: (quote?.lines ?? []).map((q) => ({ item_name: q.name, item_variant: q.label, price: inr(q.totalPaise / q.qty), quantity: q.qty })),
+        });
         clear();
         router.push(`/order/${s.orderNumber}?t=${s.token}`);
         return;
@@ -151,6 +167,11 @@ export function CheckoutForm() {
       });
       const vj = (await v.json()) as { error?: string };
       if (!v.ok) throw new Error(vj.error ?? "Payment could not be verified.");
+      trackEvent("purchase", {
+        transaction_id: s.orderNumber,
+        value: inr(quote?.totalPaise ?? localSubtotal),
+        items: (quote?.lines ?? []).map((q) => ({ item_name: q.name, item_variant: q.label, price: inr(q.totalPaise / q.qty), quantity: q.qty })),
+      });
       clear();
       router.push(`/order/${s.orderNumber}?t=${s.token}`);
     } catch (err) {

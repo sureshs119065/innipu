@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
 // DRAFT text. Review with the business owner before launch.
@@ -11,11 +14,26 @@ const POLICIES: Record<string, [string, string[]]> = {
 export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(POLICIES).map((slug) => ({ slug }));
 
+const DESCRIPTIONS: Record<string, string> = {
+  shipping: "Delivery times, shelf life limits and delivery charges for INIPPU sweet orders.",
+  refunds: "How to get a replacement or refund for damaged INIPPU sweets.",
+  privacy: "What data INIPPU collects, who receives it and how to correct or delete it.",
+  terms: "Terms for ordering sweets from INIPPU, including prices, availability and allergens.",
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const policy = POLICIES[slug];
+  return policy ? pageMeta(`${policy[0]} policy`, DESCRIPTIONS[slug], `/policies/${slug}`) : {};
+}
+
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
-  const policy = POLICIES[(await params).slug];
+  const { slug } = await params;
+  const policy = POLICIES[slug];
   if (!policy) notFound();
   return (
     <article className="mx-auto min-h-[60svh] max-w-2xl px-5 py-12">
+      <JsonLd data={breadcrumbLd([["Home", "/"], [policy[0], `/policies/${slug}`]])} />
       <h1 className="mb-6 text-4xl font-extrabold">{policy[0]}</h1>
       {policy[1].map((t) => <p key={t} className="mb-4">{t}</p>)}
     </article>

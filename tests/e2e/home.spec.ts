@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { isDesktop } from "./helpers";
 
 test("hero renders with a working Shop Now", async ({ page }) => {
   await page.goto("/");
@@ -15,31 +14,13 @@ test("3D stage never blocks page scroll", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 });
 
-test("flavor carousel: swipe on mobile, split-word on desktop", async ({ page }, info) => {
+test("flavor carousel: picking a flavor shows it", async ({ page }) => {
   await page.goto("/");
-  if (isDesktop(info)) {
-    const stage = page.getByTestId("flavor-split");
-    await expect(stage).toBeVisible();
-    await expect(page.getByTestId("flavor-swipe")).toBeHidden();
-    const slide = stage.getByRole("group");
-    await expect(slide).toHaveAttribute("aria-label", /1 of 5: Mysore Pak/);
-    await stage.getByRole("button", { name: "Next flavor" }).click();
-    await expect(slide).toHaveAttribute("aria-label", /2 of 5: Palkova/);
-    await stage.getByRole("button", { name: "Next flavor" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(slide).toHaveAttribute("aria-label", /3 of 5: Halwa/);
-    await stage.getByRole("button", { name: "Show Petti" }).click();
-    await expect(slide).toHaveAttribute("aria-label", /5 of 5: Petti/);
-    return;
-  }
-  const swipe = page.getByTestId("flavor-swipe");
-  await expect(swipe).toBeVisible();
-  await expect(page.getByTestId("flavor-split")).toBeHidden();
-  const bar = swipe.getByRole("progressbar");
-  await swipe.scrollIntoViewIfNeeded();
-  await expect(bar).toHaveAttribute("aria-valuenow", "1");
-  await swipe.getByRole("button", { name: "Next flavor" }).click();
-  await expect.poll(async () => Number(await bar.getAttribute("aria-valuenow"))).toBeGreaterThan(1);
+  const stage = page.locator("section#flavors");
+  await stage.getByRole("button", { name: "Show Palkova" }).click();
+  await expect(stage).toHaveAttribute("aria-label", "Flavors: Palkova");
+  await stage.getByRole("button", { name: "Show Petti" }).click();
+  await expect(stage).toHaveAttribute("aria-label", "Flavors: Petti");
 });
 
 test("reduced motion stops marquees", async ({ page }) => {

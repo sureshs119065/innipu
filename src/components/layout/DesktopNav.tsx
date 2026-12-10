@@ -1,14 +1,15 @@
 "use client";
 
+import { T } from "@/components/i18n/T";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingBag } from "lucide-react";
 import { selectCount, useCart } from "@/stores/cart";
 
 const LINKS = [
-  { href: "/shop", label: "Shop" },
-  { href: "/gift-box", label: "Gift Box" },
-  { href: "/account", label: "Account" },
+  { href: "/shop", label: "Shop", ta: "கடை" },
+  { href: "/gift-box", label: "Gift Box", ta: "பரிசு பெட்டி" },
+  { href: "/account", label: "Account", ta: "கணக்கு" },
 ] as const;
 
 export function DesktopNav() {
@@ -18,7 +19,7 @@ export function DesktopNav() {
   return (
     <nav aria-label="Primary" className="hidden lg:block">
       <ul className="flex items-center gap-1">
-        {LINKS.map(({ href, label }) => {
+        {LINKS.map(({ href, label, ta }) => {
           const active = pathname.startsWith(href);
           return (
             <li key={href}>
@@ -27,7 +28,7 @@ export function DesktopNav() {
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-touch items-center rounded-full px-4 font-display text-lg font-bold ${active ? "bg-silk-400 text-ink" : "text-cream hover:bg-white/10"}`}
               >
-                {label}
+                <T en={label} ta={ta} />
               </Link>
             </li>
           );

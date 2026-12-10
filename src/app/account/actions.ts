@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getServerClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth";
+import { allowKey } from "@/lib/rate-limit";
 import { addressSchema, profileSchema, reviewSchema, type FormState } from "@/lib/validators/account";
 
 const firstError = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? "Please check the form.";
@@ -68,6 +69,7 @@ export async function makeDefaultAddress(fd: FormData): Promise<void> {
 /** RLS only allows the insert when has_purchased() is true (a delivered order containing the product). */
 export async function submitReview(_: FormState, fd: FormData): Promise<FormState> {
   const { user, sb } = await session();
+  if (!(await allowKey("review", user.id, 5, 3600))) return { error: "Too many reviews. Try again later." };
   const p = reviewSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: firstError(p.error) };
   const { productId, ...r } = p.data;

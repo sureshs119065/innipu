@@ -35,7 +35,8 @@ export function TinCanvas({ onReady, variant = "ring", className = "absolute ins
 
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData || !hasWebGL()) {
+    const skip = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px), (pointer: coarse)").matches;
+    if (skip || conn?.saveData || !hasWebGL()) {
       setFailed(true);
       return;
     }

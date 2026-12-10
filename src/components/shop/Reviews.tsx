@@ -11,10 +11,12 @@ type Row = { id: string; rating: number; title: string | null; body: string | nu
 export async function Reviews({ productId }: { productId: string }) {
   const names = new Map<string, string>();
   let rows: Row[];
-  if (isMockData()) {
+  if (isMockData() && process.env.NODE_ENV !== "production") {
     const mock = mockReviewsFor(productId);
     mock.forEach((m) => names.set(m.user_id, m.name));
     rows = mock;
+  } else if (isMockData()) {
+    return null;
   } else {
     const sb = getPublicClient();
     if (!sb) return null;

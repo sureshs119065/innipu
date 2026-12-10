@@ -1,17 +1,18 @@
 "use client";
 
+import { T } from "@/components/i18n/T";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Store, Gift, ShoppingBag, User } from "lucide-react";
 import { selectCount, useCart } from "@/stores/cart";
 
 const LINKS = [
-  { href: "/", label: "Home", Icon: Home },
-  { href: "/shop", label: "Shop", Icon: Store },
-  { href: "/gift-box", label: "Gift Box", Icon: Gift },
+  { href: "/", label: "Home", ta: "முகப்பு", Icon: Home },
+  { href: "/shop", label: "Shop", ta: "கடை", Icon: Store },
+  { href: "/gift-box", label: "Gift Box", ta: "பரிசு", Icon: Gift },
 ] as const;
 
-const ACCOUNT = { href: "/account", label: "Account", Icon: User } as const;
+const ACCOUNT = { href: "/account", label: "Account", ta: "கணக்கு", Icon: User } as const;
 
 const itemClass = "flex h-full min-h-touch min-w-touch w-full flex-col items-center justify-center gap-0.5 text-ink";
 
@@ -33,7 +34,7 @@ export function BottomNav() {
   const setOpen = useCart((s) => s.setOpen);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  const link = ({ href, label, Icon }: { href: string; label: string; Icon: typeof Home }) => {
+  const link = ({ href, label, ta, Icon }: { href: string; label: string; ta: string; Icon: typeof Home }) => {
     const active = isActive(href);
     return (
       <li key={href} className="min-w-0">
@@ -41,7 +42,7 @@ export function BottomNav() {
           <Pill active={active}>
             <Icon size={22} aria-hidden strokeWidth={active ? 2.6 : 2} />
           </Pill>
-          <span className={`text-xs leading-none ${active ? "font-semibold" : "font-medium"}`}>{label}</span>
+          <span className={`text-xs leading-none ${active ? "font-semibold" : "font-medium"}`}><T en={label} ta={ta} /></span>
         </Link>
       </li>
     );
@@ -73,7 +74,7 @@ export function BottomNav() {
                 </span>
               )}
             </Pill>
-            <span className="text-xs font-medium leading-none">Cart</span>
+            <span className="text-xs font-medium leading-none"><T en="Cart" ta="கூடை" /></span>
           </button>
         </li>
         {link(ACCOUNT)}

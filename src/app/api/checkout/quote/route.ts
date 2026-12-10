@@ -11,6 +11,9 @@ export async function POST(req: Request) {
   }
   const parsed = quoteSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid cart." }, { status: 400 });
+  if (parsed.data.coupon && !(await allow(req, "coupon", 15, 600))) {
+    return NextResponse.json({ error: "Too many coupon attempts. Try again in a few minutes." }, { status: 429 });
+  }
   try {
     const { charges: _c, couponId: _i, weightKg: _w, ...quote } = await buildQuote(parsed.data);
     return NextResponse.json(quote);

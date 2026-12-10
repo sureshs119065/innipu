@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
@@ -22,6 +22,8 @@ const back = (path: string, kind: "ok" | "error", msg: string): never => {
 const issue = (e: { issues: { message: string; path: (string | number)[] }[] }) =>
   e.issues.map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message))[0] ?? "Invalid input";
 const refreshShop = (slug?: string) => {
+  revalidateTag("catalog");
+  revalidatePath("/");
   revalidatePath("/shop");
   if (slug) revalidatePath(`/shop/${slug}`);
 };

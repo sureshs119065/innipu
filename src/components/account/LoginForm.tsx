@@ -16,12 +16,16 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await getBrowserClient().auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
+    const res = await fetch("/api/auth/otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), next }),
+    }).catch(() => null);
     setBusy(false);
-    if (error) return setError(error.status === 429 ? "Too many requests. Wait a minute and try again." : "Could not send the code. Check the email.");
+    if (!res?.ok) {
+      const j = (await res?.json().catch(() => null)) as { error?: string } | null;
+      return setError(j?.error ?? "Could not send the code. Check the email.");
+    }
     setStep("code");
   }
 

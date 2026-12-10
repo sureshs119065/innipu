@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/T";
 import Link from "next/link";
 import { Marquee } from "./Marquee";
 import { HeroStage } from "./HeroStage";
@@ -19,7 +20,7 @@ export function Hero() {
         </div>
         <div className="relative z-10"><HeroStage /></div>
       </div>
-      <Link href="/shop" className="pill-btn z-10 self-center bg-flavor-mysore text-ink">Shop Now</Link>
+      <Link href="/shop" className="pill-btn z-10 self-center bg-flavor-mysore text-ink"><T en="Shop Now" ta="இப்போது வாங்க" /></Link>
       <PartnerLogos />
     </section>
   );
