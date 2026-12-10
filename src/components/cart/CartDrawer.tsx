@@ -7,6 +7,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { selectSubtotal, useCart } from "@/stores/cart";
 import { formatINR } from "@/lib/format";
 import { MAX_LINE_QTY } from "@/lib/shop/constants";
+import { FREE_SHIPPING_MIN_PAISE } from "@/lib/checkout/constants";
 
 export function CartDrawer() {
   const lines = useCart((s) => s.lines);
@@ -21,6 +22,8 @@ export function CartDrawer() {
   }, []);
 
   const close = () => setOpen(false);
+  const toFree = Math.max(0, FREE_SHIPPING_MIN_PAISE - subtotal);
+  const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_MIN_PAISE) * 100));
 
   return (
     <Sheet
@@ -31,6 +34,21 @@ export function CartDrawer() {
       footer={
         lines.length > 0 ? (
           <div className="space-y-3">
+            <div>
+              <p className="text-base font-medium" role="status">
+                {toFree === 0 ? "You have free shipping." : `Add ${formatINR(toFree)} more for free shipping.`}
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Progress to free shipping"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+                className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10"
+              >
+                <div className="h-full rounded-full bg-silk-700" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
             <div className="flex items-baseline justify-between">
               <span className="text-base font-medium">Subtotal</span>
               <span className="font-display text-2xl font-extrabold">{formatINR(subtotal)}</span>

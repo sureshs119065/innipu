@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import Link from "next/link";
+import { MessageCircle, Minus, Plus, ShieldCheck } from "lucide-react";
 import { useCart } from "@/stores/cart";
 import { formatINR } from "@/lib/format";
 import { MAX_LINE_QTY } from "@/lib/shop/constants";
+import { SITE_URL, waLink } from "@/lib/whatsapp";
 import type { Product } from "@/types/shop";
 
 type Check = { ok: boolean; message: string } | null;
@@ -21,6 +23,10 @@ export function PurchasePanel({ product: p }: { product: Product }) {
   const v = p.variants.find((x) => x.id === variantId) ?? first;
   const max = Math.min(MAX_LINE_QTY, v.availableQty);
   const soldOut = v.availableQty <= 0;
+  const fssai = process.env.NEXT_PUBLIC_FSSAI_NUMBER;
+  const waHref = waLink(
+    `Hi INIPPU, I'd like to order ${p.name} (${v.label}) x ${qty}, ${formatINR(v.pricePaise * qty)}.${SITE_URL ? ` ${SITE_URL}/shop/${p.slug}` : ""}`,
+  );
   const off = v.mrpPaise > v.pricePaise ? Math.round((1 - v.pricePaise / v.mrpPaise) * 100) : 0;
 
   async function checkPin(e: React.FormEvent) {
@@ -152,6 +158,37 @@ export function PurchasePanel({ product: p }: { product: Product }) {
           {check?.message}
         </p>
       </form>
+
+      {!soldOut && waHref && (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex min-h-[52px] items-center justify-center gap-2 rounded-full border-2 border-[#0B7A3E] px-6 font-display text-lg font-bold text-[#0B7A3E]"
+        >
+          <MessageCircle size={20} aria-hidden /> Order on WhatsApp
+        </a>
+      )}
+
+      <ul className="mt-5 space-y-2 rounded-2xl bg-white p-4 text-base text-ink/80 shadow-sm ring-1 ring-ink/10">
+        {fssai && (
+          <li className="flex items-start gap-2">
+            <ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-silk-700" />
+            <span>FSSAI licence no. {fssai}</span>
+          </li>
+        )}
+        <li className="flex items-start gap-2">
+          <ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-silk-700" />
+          <span>Best within {p.shelfLifeDays} days of making. Batch and best-before date on every pack.</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-silk-700" />
+          <span>
+            Damaged on arrival? Replacement or refund.{" "}
+            <Link href="/policies/refunds" className="font-semibold text-silk-700 underline">Refund policy</Link>
+          </span>
+        </li>
+      </ul>
 
       <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-40 lg:static lg:mt-4 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none border-t border-ink/10 bg-cream/95 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-screen-sm items-center gap-3">

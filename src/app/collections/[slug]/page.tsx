@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { FestivalCountdown } from "@/components/shop/FestivalCountdown";
 import { FESTIVALS } from "@/lib/festivals";
 import { getCatalog } from "@/lib/shop/queries";
 
@@ -34,6 +35,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
       <header className="mb-6 rounded-card p-6 text-ink" style={{ background: f.color }}>
         <h1 className="font-display text-4xl font-extrabold">{f.name}</h1>
         <p className="mt-1 text-lg font-medium">{f.tagline}</p>
+        <FestivalCountdown festival={f} />
       </header>
       {items.length === 0 ? (
         <div className="rounded-card bg-white shadow-sm ring-1 ring-ink/10 p-6 text-center">

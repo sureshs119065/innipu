@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AutoRefresh } from "@/components/checkout/AutoRefresh";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { formatINR } from "@/lib/format";
+import { waLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Your order | INIPPU", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!o) notFound();
   const a = o.shipping_address;
   const waiting = o.status === "pending" && o.payment_method !== "cod";
+  const help = waLink(`Hi INIPPU, I need help with order ${o.order_number}.`);
   const track = o.shipments.find((s) => s.tracking_url || s.awb_code);
 
   return (
@@ -87,6 +89,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         {o.gift_message && <p className="mt-3 text-ink/80">Gift message: {o.gift_message}</p>}
       </section>
 
+      {help && (
+        <a href={help} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-[52px] items-center justify-center rounded-full border-2 border-[#0B7A3E] px-6 font-display text-lg font-bold text-[#0B7A3E]">
+          Ask about this order on WhatsApp
+        </a>
+      )}
       <Link href="/shop" className="pill-btn mt-6 bg-flavor-mysore text-ink">Keep shopping</Link>
     </div>
   );

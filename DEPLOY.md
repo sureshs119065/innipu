@@ -24,7 +24,7 @@
    `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`,
    `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
    `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_PINCODE`, `SHIPROCKET_PICKUP_LOCATION`,
-   `NEXT_PUBLIC_FSSAI_NUMBER`, `CRON_SECRET` (a random 32+ character string).
+   `NEXT_PUBLIC_FSSAI_NUMBER`, `NEXT_PUBLIC_WHATSAPP_NUMBER` (shop number with country code, digits only, e.g. 919876543210), `CRON_SECRET` (a random 32+ character string).
    For Preview, use Razorpay **test** keys and a separate Supabase project.
 3. Deploy. `vercel.json` pins the functions to Mumbai (`bom1`) and runs the hourly stock-release cron.
 4. Settings → Domains: add the domain and set `NEXT_PUBLIC_SITE_URL` to it. Redeploy.
