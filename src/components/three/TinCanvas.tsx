@@ -1,0 +1,68 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+
+const TinScene = dynamic(() => import("./TinScene"), { ssr: false });
+
+class Boundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+export function TinCanvas({ onReady, variant = "ring", className = "absolute inset-0" }: { onReady: () => void; variant?: "ring" | "stage"; className?: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData || !hasWebGL()) {
+      setFailed(true);
+      return;
+    }
+    const start = () => setEnabled(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(start, 800);
+    return () => clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "80px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={host} className={className}>
+      {enabled && !failed && (
+        <Boundary onError={() => setFailed(true)}>
+          <TinScene visible={visible} onReady={onReady} variant={variant} />
+        </Boundary>
+      )}
+    </div>
+  );
+}

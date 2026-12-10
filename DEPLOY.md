@@ -1,0 +1,43 @@
+# INIPPU: Vercel deployment
+
+## 1. Supabase (production project)
+1. Create a project in the Mumbai region (ap-south-1).
+2. SQL editor: run `supabase/migrations/0001` → `0004` in order. Run `supabase/seed.sql` only if you want the 20 demo products.
+3. Auth → Providers → Email: enable. Auth → Email templates → Magic Link: include `{{ .Token }}` so the 6-digit code is sent.
+4. Auth → URL configuration: Site URL `https://YOUR_DOMAIN`. Redirect URLs: `https://YOUR_DOMAIN/auth/callback` and `https://*-YOUR_TEAM.vercel.app/auth/callback`.
+5. Auth → SMTP: add a real sender (Resend, SES, Zoho). The built-in sender is rate-limited.
+6. Log in once on the site, then make yourself admin:
+   `update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');`
+
+## 2. Razorpay
+1. Switch to Live mode and generate keys.
+2. Webhooks → add `https://YOUR_DOMAIN/api/webhooks/razorpay` with events `payment.captured`, `payment.failed`, `order.paid`. Copy the webhook secret.
+
+## 3. Shiprocket
+1. Add the pickup address. Its name must match `SHIPROCKET_PICKUP_LOCATION`.
+2. Create a dedicated API user (Settings → API) and use those credentials.
+
+## 4. Vercel
+1. Push the repo to GitHub. In Vercel: New Project → import → Framework: Next.js. Build `npm run build`, Node 20+.
+2. Settings → Environment Variables (Production and Preview). Mark every non-`NEXT_PUBLIC_` value as Sensitive:
+   `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`,
+   `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
+   `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_PINCODE`, `SHIPROCKET_PICKUP_LOCATION`,
+   `NEXT_PUBLIC_FSSAI_NUMBER`, `CRON_SECRET` (a random 32+ character string).
+   For Preview, use Razorpay **test** keys and a separate Supabase project.
+3. Deploy. `vercel.json` pins the functions to Mumbai (`bom1`) and runs the hourly stock-release cron.
+4. Settings → Domains: add the domain and set `NEXT_PUBLIC_SITE_URL` to it. Redeploy.
+5. Settings → Deployment Protection: keep Preview protected.
+
+## 5. Before go-live
+- `npm run typecheck`
+- `npm run test:install && npm run test:e2e` (builds and tests at 360 px, 390 px and 1440 px).
+  To test a deployed URL: `E2E_BASE_URL=https://preview-url npm run test:e2e`.
+- Lighthouse (Chrome DevTools, mobile + desktop) on `/`, `/shop` and one product page. Targets: mobile 85+, desktop 90+, LCP < 2.5 s.
+- Place one live UPI order for ₹1 with a 100% coupon off a test product, then cancel and refund it from Admin → Orders.
+- Check that `/robots.txt` and `/sitemap.xml` use your domain. Submit the sitemap in Google Search Console.
+- Remove the demo products, or hide them in Admin → Products.
+
+## 6. Rollback
+Vercel → Deployments → pick the last good build → Promote to Production. Database migrations only add things, so older builds still run.
