@@ -15,7 +15,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-4xl font-extrabold">Products</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-4xl font-extrabold">Products</h1>
+        <Link href="/admin/products/import" className="inline-flex min-h-touch items-center rounded-full border border-ink/25 px-5 text-base font-semibold">Import from CSV</Link>
+      </div>
       <Banner ok={one(sp.ok)} error={one(sp.error)} />
       <form className="flex gap-2" role="search">
         <input className="field" name="q" defaultValue={q} placeholder="Search products" aria-label="Search products" />

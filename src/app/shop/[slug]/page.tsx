@@ -18,7 +18,7 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
   if (!p) return { title: "Not found | INIPPU" };
-  const desc = `${cleanDescription(p.description)} ${p.town ? `Made in ${p.town}.` : ""} Real ghee, packed fresh.`.trim();
+  const desc = `${cleanDescription(p.description)} ${p.town ? `Made in ${p.town}.` : ""} Packed fresh and delivered by INIPPU.`.trim();
   return pageMeta(p.name, desc, `/shop/${p.slug}`, p.imageUrl);
 }
 

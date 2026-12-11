@@ -2,24 +2,9 @@
 
 import { useRef, useState } from "react";
 import { ImagePlus, Star, Trash2 } from "lucide-react";
+import { uploadImage } from "@/lib/client/image";
 
 const MAX_IMAGES = 8;
-
-/** Shrinks big phone photos to WebP (max 1600 px) in the browser so uploads stay small and fast. */
-async function shrink(file: File): Promise<Blob> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", 0.85));
-    return blob ?? file;
-  } catch {
-    return file;
-  }
-}
 
 /** First image is the main photo. The rest fill the product page gallery. Submits through two hidden inputs. */
 export function ImageManager({ main, gallery }: { main: string | null; gallery: string[] }) {
@@ -39,15 +24,12 @@ export function ImageManager({ main, gallery }: { main: string | null; gallery: 
         setError(`You can add up to ${MAX_IMAGES} images.`);
         break;
       }
-      const body = new FormData();
-      body.append("file", await shrink(f), "photo.webp");
-      const res = await fetch("/api/admin/upload", { method: "POST", body }).catch(() => null);
-      const j = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
-      if (!res?.ok || !j?.url) {
-        setError(j?.error ?? "Upload failed. Try again.");
+      try {
+        added.push(await uploadImage(f));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Upload failed. Try again.");
         break;
       }
-      added.push(j.url);
     }
     if (added.length) setImages((cur) => [...cur, ...added]);
     setBusy(false);
