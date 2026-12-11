@@ -1,9 +1,11 @@
+import { CandyDecor } from "@/components/home/CandyDecor";
 import Image from "next/image";
 import Link from "next/link";
 
 export function OriginBento() {
   return (
-    <section id="about" aria-labelledby="origin-title" className="bg-cream px-4 py-14 text-ink">
+    <section id="about" data-monkey-perch aria-labelledby="origin-title" className="scallop-b relative isolate bg-cream px-4 py-14 text-ink">
+      <CandyDecor seed={2} />
       <h2 id="origin-title" className="mb-6 text-center text-[34px] font-extrabold lg:text-6xl">WHAT'S INSIDE.</h2>
       <div className="mx-auto grid max-w-screen-lg grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="relative row-span-2 min-h-[380px] overflow-hidden rounded-card border-8 border-silk-900">

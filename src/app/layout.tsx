@@ -11,6 +11,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Analytics } from "@/components/analytics/Analytics";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
+import { MonkeyMascot } from "@/components/mascot/MonkeyMascot";
 
 const baloo = Baloo_2({
   subsets: ["latin"],
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HideOnAdmin><BottomNav /></HideOnAdmin>
         <CartDrawer />
         <WhatsAppFab />
+        <HideOnAdmin><MonkeyMascot /></HideOnAdmin>
         <Analytics />
       </body>
     </html>

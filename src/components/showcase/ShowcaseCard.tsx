@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { useCart } from "@/stores/cart";
+import { FeedButton } from "@/components/mascot/FeedButton";
 import { discountPct, rupees } from "@/lib/showcase";
 import type { Product } from "@/types/shop";
 
@@ -34,8 +35,9 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
   const soldOut = !!d.product && !variants.some((x) => x.availableQty > 0);
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] bg-white text-ink shadow-[0_10px_30px_-12px_rgba(11,18,38,0.25)] transition-transform duration-300 hover:-translate-y-1">
-      <Link href={`/shop/${d.slug}`} className="relative block aspect-[4/3.4] overflow-hidden bg-gradient-to-b from-[#f4efe6] to-[#e9e2d4]">
+    <article data-monkey-food={d.slug} className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] border-[3px] border-ink bg-white text-ink shadow-[0_6px_0_0_#0B1226] transition-transform duration-300 hover:-translate-y-1 hover:-rotate-1">
+      <FeedButton slug={d.slug} name={d.name} />
+      <Link href={`/shop/${d.slug}`} className="relative block aspect-[4/3.4] overflow-hidden bg-gradient-to-b from-[#FFE9A8] to-[#FFC6DC]">
         <Image
           src={d.image}
           alt={d.name}
@@ -51,15 +53,15 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
         ) : null}
       </Link>
 
-      <div className={`flex flex-1 flex-col gap-2 ${compact ? "p-3" : "p-4"} bg-[#f7f7f8]`}>
+      <div className={`flex flex-1 flex-col gap-2 ${compact ? "p-3" : "p-4"} bg-cream`}>
         {d.town && (
-          <span className="self-start rounded-md border border-[#2fb3c0]/50 bg-[#ecfafb] px-2 py-1 text-xs font-medium text-[#1a8f9b]">
+          <span className="self-start rounded-md border-2 border-ink bg-flavor-petti px-2 py-1 font-display text-xs font-bold text-ink">
             {d.town} Special
           </span>
         )}
-        <h3 className="min-h-[2.6em] text-[15px] font-medium leading-snug">{d.name}</h3>
+        <h3 className="min-h-[2.6em] font-display text-base font-bold leading-snug">{d.name}</h3>
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-bold">{rupees(price)}</span>
+          <span className="-rotate-2 rounded-full border-2 border-ink bg-flavor-mysore px-2.5 py-0.5 font-display text-lg font-extrabold">{rupees(price)}</span>
           {off > 0 && (
             <>
               <s className="text-sm text-ink/45">{rupees(mrp)}</s>
@@ -78,7 +80,7 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
                   aria-pressed={k === vi}
                   onClick={() => setVi(k)}
                   className={`min-h-[40px] rounded-lg border px-2 text-sm transition-colors ${
-                    k === vi ? "border-ink/30 bg-[#ececef]" : "border-ink/10 bg-white text-ink/60"
+                    k === vi ? "border-ink bg-flavor-mysore font-semibold" : "border-ink/10 bg-white text-ink/60"
                   }`}
                 >
                   {x.label}
@@ -98,12 +100,12 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
                 addItem({ variantId: v.id, productSlug: d.slug, name: d.name, label: v.label, flavor: d.flavor, unitPaise: v.pricePaise })
               }
               aria-label={`Add ${d.name}, ${v.label}, to cart`}
-              className="min-h-touch w-full rounded-xl bg-[#2fb3c0] px-4 py-2.5 text-center font-semibold text-white transition active:scale-95 disabled:opacity-40"
+              className="min-h-touch w-full rounded-full border-2 border-ink bg-salmon px-4 py-2.5 text-center font-display text-lg font-extrabold text-ink transition active:scale-95 disabled:opacity-40"
             >
               Add
             </button>
           ) : (
-            <Link href={`/shop/${d.slug}`} className="flex min-h-touch w-full items-center justify-center rounded-xl bg-[#2fb3c0] px-4 py-2.5 font-semibold text-white">
+            <Link href={`/shop/${d.slug}`} className="flex min-h-touch w-full items-center justify-center rounded-full border-2 border-ink bg-salmon px-4 py-2.5 font-display text-lg font-extrabold text-ink">
               Add
             </Link>
           )}

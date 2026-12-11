@@ -20,6 +20,7 @@ export function FlavorCarousel({ cards }: { cards: CardData[] }) {
   return (
     <section
       id="flavors"
+      data-monkey-perch
       aria-roledescription="carousel"
       aria-label={`Our sweets: ${f.name}`}
       style={{ backgroundColor: f.bg }}
@@ -37,7 +38,7 @@ export function FlavorCarousel({ cards }: { cards: CardData[] }) {
           <p aria-live="polite" className="mx-auto mt-3 max-w-[30ch] text-lg font-medium lg:mx-0">{f.tagline}</p>
         </div>
 
-        <div role="group" aria-label={card ? card.name : f.name} className="relative h-[44svh] w-full lg:h-[62svh]">
+        <div role="group" data-monkey-food={f.slug} data-monkey-img={f.texture} aria-label={card ? card.name : f.name} className="relative h-[44svh] w-full lg:h-[62svh]">
           <StageFlow variant="ring" className="absolute inset-0" />
         </div>
 

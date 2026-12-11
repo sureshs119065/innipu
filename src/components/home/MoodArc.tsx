@@ -18,7 +18,7 @@ export function MoodArc({ cards }: { cards: CardData[] }) {
   const cur = items[i];
 
   return (
-    <section aria-labelledby="mood-title" className="forest relative isolate overflow-hidden px-3 py-14">
+    <section data-monkey-perch aria-labelledby="mood-title" className="forest relative isolate overflow-hidden px-3 py-14">
       <div aria-hidden className="trees -z-10" />
       <h2 id="mood-title" className="text-center text-[34px] font-extrabold lg:text-6xl">ONE SWEET PER MOOD.</h2>
       <div

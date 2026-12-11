@@ -10,16 +10,16 @@ export function CategoryBrowser({ products }: { products: Product[] }) {
   if (!cats.length) return null;
 
   return (
-    <section aria-labelledby="cat-title" className="mt-6">
+    <section aria-labelledby="cat-title" data-monkey-perch className="mt-6">
       <h2 id="cat-title" className="text-center font-display text-3xl font-extrabold">Shop by sweet</h2>
       <ul className="mt-5 grid grid-cols-3 gap-3 md:flex md:justify-center md:gap-5">
         {cats.map((c) => {
           const img = c.items.find((p) => p.imageUrl)?.imageUrl;
           return (
-            <li key={c.slug} className="md:w-36">
+            <li key={c.slug} data-monkey-food={c.slug} className="md:w-36">
               <Link
                 href={c.slug === "petti" ? "/shop?type=tin" : `/shop?q=${encodeURIComponent(c.name)}`}
-                className="block overflow-hidden rounded-2xl shadow-sm ring-1 ring-ink/10"
+                className="block overflow-hidden rounded-2xl border-[3px] border-ink shadow-[0_4px_0_0_#0B1226] transition-transform hover:-rotate-2"
                 style={{ background: c.bg }}
               >
                 <span className="relative flex aspect-square items-center justify-center">

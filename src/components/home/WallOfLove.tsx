@@ -1,3 +1,4 @@
+import { CandyDecor } from "@/components/home/CandyDecor";
 // DEMO reviews. Replace with verified-buyer reviews before launch.
 const REVIEWS = [
   ["Divya", "Chennai", "The Mysore Pak melted just like my paati's."],
@@ -10,7 +11,8 @@ const REVIEWS = [
 
 export function WallOfLove() {
   return (
-    <section aria-labelledby="love-title" className="bg-[#F8F6F1] px-4 py-14 text-ink">
+    <section data-monkey-perch aria-labelledby="love-title" className="scallop-b relative isolate bg-[#F8F6F1] px-4 py-14 text-ink [--scallop:#F8F6F1]">
+      <CandyDecor seed={4} />
       <h2 id="love-title" className="mb-6 text-center text-[34px] font-extrabold lg:text-6xl">WALL OF LOVE</h2>
       <ul className="mx-auto grid max-w-screen-lg gap-3 lg:grid-cols-3">
         {REVIEWS.map(([name, town, text]) => (

@@ -152,8 +152,8 @@
 /* FIZZ restyle */
 section[id]{scroll-margin-top:var(--top-h)}
 .screen{min-height:calc(100svh - var(--top-h) - var(--nav-h))}
-.lake{background:linear-gradient(#0b1030,#3b2f6e 40%,#c9788f 60%,#2b3566 60.3%,#0b1030)}
-.peaks{position:absolute;left:0;right:0;bottom:40%;height:20%;background:#232a58;clip-path:polygon(0 70%,18% 15%,34% 65%,55% 0,74% 60%,88% 25%,100% 60%,100% 100%,0 100%)}
+.lake{background:linear-gradient(#4a1f8c,#8e3aa8 40%,#d65f93 60%,#3b1d78 60.3%,#2a1060)}
+.peaks{position:absolute;left:0;right:0;bottom:40%;height:20%;background:#4b1f86;clip-path:polygon(0 70%,18% 15%,34% 65%,55% 0,74% 60%,88% 25%,100% 60%,100% 100%,0 100%)}
 .mirror{bottom:20%;transform:scaleY(-1);opacity:.4;filter:blur(3px)}
 .mist{position:absolute;left:0;right:0;top:52%;height:14%;background:rgba(230,220,255,.35);filter:blur(22px)}
 .forest{background:radial-gradient(circle at 50% 45%,#ffd27a,#e4723f 25%,#5a2a3c 55%,#0c1f18)}
@@ -166,3 +166,43 @@ section[id]{scroll-margin-top:var(--top-h)}
 /* Autoplay progress: fills over STAGE_DELAY (duration set inline) while a product performs. */
 @keyframes stage-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .stage-bar { transform-origin: left center; animation: stage-bar 5s linear both; }
+
+/* Playful candy extras */
+@keyframes candy-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
+  50% { transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 8deg)); }
+}
+.candy-float { animation: candy-float var(--d, 6s) ease-in-out infinite; will-change: transform; }
+
+/* Scalloped bottom edge: needs a positioned section; colour via --scallop (defaults to cream). */
+.scallop-b::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(circle at 12px 0, var(--scallop, #fff6e3) 11.5px, transparent 12px) 0 0 / 24px 12px repeat-x;
+}
+
+/* The monkey "bites" the real product: it squishes for a moment and stays visible. */
+@keyframes monkey-bite {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.94) rotate(-1.5deg); }
+  60% { transform: scale(1.03) rotate(1deg); }
+  100% { transform: none; }
+}
+[data-monkey-bite] { animation: monkey-bite 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+@keyframes monkey-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg) scale(1.08); }
+  75% { transform: rotate(12deg) scale(1.08); }
+}
+.monkey-wiggle { animation: monkey-wiggle 0.5s ease-in-out 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .candy-float, [data-monkey-bite], .monkey-wiggle { animation: none !important; }
+}

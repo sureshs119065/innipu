@@ -28,7 +28,7 @@ export function QuickAdd({ product }: { product: Product }) {
         })
       }
       aria-label={`Add ${product.name}, ${v.label}, to cart`}
-      className="flex min-h-touch w-full items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-base font-semibold text-cream active:scale-95"
+      className="flex min-h-touch w-full items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-salmon px-4 font-display text-lg font-extrabold text-ink active:scale-95"
     >
       <Plus size={18} aria-hidden /> Add {v.label}
     </button>

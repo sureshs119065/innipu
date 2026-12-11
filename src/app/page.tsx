@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { CategoryBrowser } from "@/components/shop/CategoryBrowser";
 import { getCatalog } from "@/lib/shop/queries";
+import { CandyDecor } from "@/components/home/CandyDecor";
 import { Hero } from "@/components/home/Hero";
 import { SweetPopStrip } from "@/components/home/SweetPopStrip";
 import { FlavorCarousel } from "@/components/home/FlavorCarousel";
@@ -33,7 +34,8 @@ export default async function HomePage() {
       <StageAutoplay />
       <Hero cards={stage} />
       <SweetPopStrip />
-      <div className="bg-cream px-4 py-10 text-ink">
+      <div className="scallop-b relative isolate bg-cream px-4 py-10 text-ink">
+        <CandyDecor seed={3} />
         <div className="mx-auto max-w-screen-xl">
           <CategoryBrowser products={catalog} />
         </div>

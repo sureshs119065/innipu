@@ -127,7 +127,7 @@ export function SectionMenu({ cats: CATS }: { cats: MenuCat[] }) {
                       href={c.href}
                       onClick={close}
                       {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="shrink-0 rounded-full bg-[#2fb3c0] px-4 py-2 text-sm font-semibold text-white"
+                      className="shrink-0 rounded-full border-2 border-ink bg-salmon px-4 py-2 text-sm font-semibold text-ink"
                     >
                       View All
                     </Link>

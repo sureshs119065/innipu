@@ -1,3 +1,4 @@
+import { CandyDecor } from "@/components/home/CandyDecor";
 import { Plus } from "lucide-react";
 
 const FAQS = [
@@ -11,7 +12,8 @@ const FAQS = [
 
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="bg-[#FBE3E4] px-5 py-14 text-ink">
+    <section id="faq" data-monkey-perch aria-labelledby="faq-title" className="relative isolate bg-[#FBE3E4] px-5 py-14 text-ink">
+      <CandyDecor seed={0} />
       <h2 id="faq-title" className="mb-6 text-center text-[34px] font-extrabold lg:text-6xl">
         FAQ
       </h2>

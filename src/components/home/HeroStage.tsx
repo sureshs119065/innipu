@@ -16,7 +16,7 @@ export function HeroStage({ cards = [] }: { cards?: CardData[] }) {
 
   return (
     <div data-hero-stage className="mx-auto w-full max-w-[960px]">
-      <div role="group" aria-label={`${name}, Mother Select`} className="relative h-[min(46svh,380px)] w-full">
+      <div role="group" data-monkey-food={item.slug} data-monkey-img={item.texture} aria-label={`${name}, Mother Select`} className="relative h-[min(46svh,380px)] w-full">
         <div className="absolute inset-x-1/4 bottom-3 h-10 rounded-[50%] bg-black/45 blur-2xl" />
         <StageFlow variant="stage" className="absolute inset-0" />
       </div>
