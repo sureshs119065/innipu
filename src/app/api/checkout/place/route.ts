@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJson } from "@/lib/http";
 import { allow } from "@/lib/rate-limit";
 import { placeSchema } from "@/lib/validators/checkout";
 import { buildQuote, CheckoutError } from "@/lib/checkout/pricing";
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   if (!(await allow(req, "place", 8, 600))) {
     return NextResponse.json({ error: "Too many attempts. Try again in a few minutes." }, { status: 429 });
   }
-  const parsed = placeSchema.safeParse(await req.json().catch(() => null));
+  const parsed = placeSchema.safeParse(await readJson(req));
   if (!parsed.success) return NextResponse.json({ error: "Please check your details and try again." }, { status: 400 });
   if (parsed.data.coupon && !(await allow(req, "coupon", 15, 600))) {
     return NextResponse.json({ error: "Too many coupon attempts. Try again in a few minutes." }, { status: 429 });

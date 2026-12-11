@@ -86,3 +86,46 @@ export async function notifyOrderConfirmed(orderId: string): Promise<void> {
     /* never block an order on an email */
   }
 }
+
+/** "Shipped" and "Delivered" emails to the customer. Call only when the order status actually changed. */
+export async function notifyShipmentUpdate(orderId: string, kind: "shipped" | "delivered"): Promise<void> {
+  try {
+    if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM) return;
+    const { data } = await getAdminClient()
+      .from("orders")
+      .select("order_number,access_token,payment_method,total_paise,contact_email,shipping_address,shipments(awb_code,courier_name,tracking_url,estimated_delivery)")
+      .eq("id", orderId)
+      .single();
+    const o = data as unknown as {
+      order_number: string; access_token: string; payment_method: string | null; total_paise: number; contact_email: string | null;
+      shipping_address: { full_name: string };
+      shipments: { awb_code: string | null; courier_name: string | null; tracking_url: string | null; estimated_delivery: string | null }[];
+    } | null;
+    if (!o?.contact_email) return;
+
+    const sh = o.shipments[0];
+    const page = `${SITE}/order/${o.order_number}?t=${o.access_token}`;
+    const name = esc(o.shipping_address.full_name);
+    if (kind === "shipped") {
+      await sendEmail(
+        [o.contact_email],
+        `Order ${o.order_number} is on its way`,
+        `<p>Hi ${name}, your Mother Select order <b>${esc(o.order_number)}</b> has been shipped.</p>
+${sh?.courier_name || sh?.awb_code ? `<p>${sh.courier_name ? esc(sh.courier_name) : "Courier"}${sh.awb_code ? `, AWB ${esc(sh.awb_code)}` : ""}</p>` : ""}
+${sh?.estimated_delivery ? `<p>Expected delivery: ${esc(sh.estimated_delivery)}</p>` : ""}
+${o.payment_method === "cod" ? `<p>Please keep ${formatINR(o.total_paise)} ready to pay on delivery.</p>` : ""}
+<p><a href="${page}">Track your order</a>${sh?.tracking_url ? ` or <a href="${esc(sh.tracking_url)}">follow it on the courier page</a>` : ""}.</p>`,
+      );
+    } else {
+      await sendEmail(
+        [o.contact_email],
+        `Order ${o.order_number} delivered`,
+        `<p>Hi ${name}, your Mother Select order <b>${esc(o.order_number)}</b> has been delivered. We hope you enjoy it.</p>
+<p>If anything is not right, reply to this email or message us on WhatsApp and we will sort it out.</p>
+<p><a href="${page}">View your order</a></p>`,
+      );
+    }
+  } catch {
+    /* never block an order update on an email */
+  }
+}

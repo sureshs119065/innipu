@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJson } from "@/lib/http";
 import { allow } from "@/lib/rate-limit";
 import { verifySchema } from "@/lib/validators/checkout";
 import { verifyPaymentSignature } from "@/lib/razorpay/server";
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   if (!(await allow(req, "verify", 20, 600))) {
     return NextResponse.json({ error: "Too many attempts." }, { status: 429 });
   }
-  const parsed = verifySchema.safeParse(await req.json().catch(() => null));
+  const parsed = verifySchema.safeParse(await readJson(req));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const v = parsed.data;
 

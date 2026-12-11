@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { allowAction } from "@/lib/rate-limit";
+import { allowAction, allowKey } from "@/lib/rate-limit";
 
 export const metadata: Metadata = { title: "Track your order | Mother Select", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -11,7 +11,8 @@ async function find(fd: FormData) {
   const number = String(fd.get("order") ?? "").trim().toUpperCase();
   const phone = String(fd.get("phone") ?? "").replace(/\D/g, "").slice(-10);
   if (!/^MS-[0-9]{4,9}$/.test(number) || !/^[6-9][0-9]{9}$/.test(phone)) redirect("/track?error=format");
-  if (!(await allowAction("track", 10, 600))) redirect("/track?error=slow");
+  // Per visitor and per phone number, so one phone cannot be guessed against from many addresses.
+  if (!(await allowAction("track", 10, 600)) || !(await allowKey("track-phone", phone, 10, 3600))) redirect("/track?error=slow");
   const { data } = await getAdminClient()
     .from("orders")
     .select("order_number,access_token")

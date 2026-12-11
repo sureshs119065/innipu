@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJson } from "@/lib/http";
 import { z } from "zod";
 import { allow, allowKey } from "@/lib/rate-limit";
 import { getServerClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ const bodySchema = z.object({ email: z.string().trim().toLowerCase().email().max
 
 export async function POST(req: Request) {
   if (!isSupabaseConfigured()) return NextResponse.json({ error: "Login is not configured." }, { status: 503 });
-  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  const parsed = bodySchema.safeParse(await readJson(req));
   if (!parsed.success) return NextResponse.json({ error: "Check the email." }, { status: 400 });
   const { email } = parsed.data;
   if (!(await allow(req, "otp-ip", 8, 600)) || !(await allowKey("otp-email", email, 3, 600))) {

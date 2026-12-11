@@ -17,6 +17,7 @@
 ## 3. Shiprocket
 1. Add the pickup address. Its name must match `SHIPROCKET_PICKUP_LOCATION`.
 2. Create a dedicated API user (Settings → API) and use those credentials.
+3. Live status updates: in Shiprocket go to Settings → API → Webhooks (menu names can vary), turn it on, set the URL to `https://YOUR_DOMAIN/api/webhooks/courier` and set a token (random, 32+ characters). Put the same token in `SHIPROCKET_WEBHOOK_TOKEN`. Do not put the word "shiprocket" in the URL: Shiprocket rejects it. With this, the order page updates on its own and the customer gets "shipped" and "delivered" emails.
 
 ## 4. Vercel
 1. Push the repo to GitHub. In Vercel: New Project → import → Framework: Next.js. Build `npm run build`, Node 20+.
@@ -24,7 +25,7 @@
    `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
    `RESEND_API_KEY`, `MAIL_FROM` (verified sender, e.g. `Mother Select <orders@yourdomain.com>`), `ADMIN_NOTIFY_EMAIL` (comma separated; gets a mail for every new order),
    `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`,
-   `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_PINCODE`, `SHIPROCKET_PICKUP_LOCATION`,
+   `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_WEBHOOK_TOKEN`, `SHIPROCKET_PICKUP_PINCODE`, `SHIPROCKET_PICKUP_LOCATION`,
    `NEXT_PUBLIC_FSSAI_NUMBER`, `NEXT_PUBLIC_WHATSAPP_NUMBER` (shop number with country code, digits only, e.g. 919876543210), `CRON_SECRET` (a random 32+ character string).
    For Preview, use Razorpay **test** keys and a separate Supabase project.
 3. Deploy. `vercel.json` pins the functions to Mumbai (`bom1`) and runs the stock-release cron once a day (the Vercel Hobby limit). Expired holds are also released every time a new order is placed, so stock is not stuck. On Vercel Pro you can change the schedule in `vercel.json` to `0 * * * *`.
@@ -37,10 +38,17 @@
   To test a deployed URL: `E2E_BASE_URL=https://preview-url npm run test:e2e`.
 - Lighthouse (Chrome DevTools, mobile + desktop) on `/`, `/shop` and one product page. Targets: mobile 85+, desktop 90+, LCP < 2.5 s.
 - Email check: place a test order with your own email. You should get a confirmation with a tracking link, and the admin address should get a "New order" mail. Without `RESEND_API_KEY` no mail is sent (orders still work).
+- Shipping check: in Shiprocket make the test shipment move (or use Mark shipped / Mark delivered in admin). The customer email should get a "shipped" and a "delivered" mail, once each.
 - `/track`: look up that order with its number and phone.
 - Place one live UPI order for ₹1 with a 100% coupon off a test product, then cancel and refund it from Admin → Orders.
 - Check that `/robots.txt` and `/sitemap.xml` use your domain. Submit the sitemap in Google Search Console.
 - Remove the demo products, or hide them in Admin → Products.
 
-## 6. Rollback
+## 6. Security checklist
+- Never commit `.env.local`. `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SHIPROCKET_WEBHOOK_TOKEN` and `CRON_SECRET` must exist only in Vercel (Sensitive).
+- Only the admin account should have `role = 'admin'` in `public.profiles`. Check with `select email, role from public.profiles join auth.users using (id) where role = 'admin';`.
+- Google Analytics: pages are sent without the `?t=` order token. Also add `t` under GA4 Admin → Data streams → Redact data → URL query parameter keys.
+- Run `npm audit --omit=dev` before each release.
+
+## 7. Rollback
 Vercel → Deployments → pick the last good build → Promote to Production. Database migrations only add things, so older builds still run.

@@ -30,8 +30,18 @@ export const reviewSchema = z.object({
 
 export type FormState = { error?: string; ok?: string } | null;
 
-/** Only same-site relative paths. */
+/**
+ * Only same-site relative paths. The value is parsed the way a browser would, so tricks like "/<tab>/evil.com"
+ * (browsers delete tabs and newlines, turning it into "//evil.com") end up on a different origin and are rejected.
+ */
 export function safeNext(next: string | null | undefined, fallback = "/account"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
+  try {
+    const base = "http://site.invalid";
+    const u = new URL(next, base);
+    if (u.origin !== base) return fallback;
+    return `${u.pathname}${u.search}${u.hash}`;
+  } catch {
+    return fallback;
+  }
 }

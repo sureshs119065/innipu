@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { finalizeOrder } from "@/lib/checkout/orders";
 import { syncShipment } from "@/lib/account/tracking";
+import { notifyShipmentUpdate } from "@/lib/notify";
 import { batchSchema, couponSchema, productSchema, trackingSchema, variantSchema } from "@/lib/validators/admin";
 
 /** Every action re-checks the admin role on the server before using the service-role client. */
@@ -202,6 +203,7 @@ export async function setOrderStatus(fd: FormData) {
   const now = new Date().toISOString();
   await sb.from("shipments").update(to === "delivered" ? { status: "delivered", delivered_at: now } : { status: "in_transit", shipped_at: now }).eq("order_id", id).not("status", "in", "(delivered,returned,cancelled)");
   if (to === "delivered") await sb.from("payments").update({ status: "captured" }).eq("order_id", id).eq("method", "cod").eq("status", "created");
+  await notifyShipmentUpdate(id, to === "delivered" ? "delivered" : "shipped");
   return back(path, "ok", `Marked ${to}`);
 }
 
