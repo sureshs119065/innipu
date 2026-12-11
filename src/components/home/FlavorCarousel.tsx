@@ -37,7 +37,7 @@ export function FlavorCarousel({ cards }: { cards: CardData[] }) {
           <p aria-live="polite" className="mx-auto mt-3 max-w-[30ch] text-lg font-medium lg:mx-0">{f.tagline}</p>
         </div>
 
-        <div role="img" aria-label={card ? card.name : f.name} className="relative h-[44svh] w-full lg:h-[62svh]">
+        <div role="group" aria-label={card ? card.name : f.name} className="relative h-[44svh] w-full lg:h-[62svh]">
           <StageFlow variant="ring" className="absolute inset-0" />
         </div>
 

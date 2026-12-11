@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { STAGE, stageIndex } from "@/lib/home-stage";
 import { setStageFlavor, useStageFlavor } from "@/stores/stage";
@@ -9,6 +10,7 @@ import { setStageFlavor, useStageFlavor } from "@/stores/stage";
  * Cover-flow / ring of the five star products, built with plain CSS 3D transforms.
  * No WebGL and no 3D library, so it paints instantly, runs on any phone or laptop and only the
  * centre product animates. Swipe or drag to change product, or click a side product.
+ * Tapping the centre product opens its page to buy it.
  *  - "stage": big centre product with smaller ones either side (hero).
  *  - "ring": products sit on a circle that turns (colour carousel).
  */
@@ -68,6 +70,8 @@ export function StageFlow({ variant = "stage", className = "absolute inset-0" }:
       onPointerDown={(e) => {
         drag.current = { x: e.clientX, moved: false };
       }}
+      // A swipe here must not also reach the carousel section, which would skip two products.
+      onTouchEnd={(e) => e.stopPropagation()}
       onPointerMove={(e) => {
         // Gentle parallax tilt that follows the mouse. Written straight to the element, so React does not re-render.
         if (e.pointerType !== "mouse" || !tilt.current) return;
@@ -93,7 +97,7 @@ export function StageFlow({ variant = "stage", className = "absolute inset-0" }:
           <div aria-hidden className="pointer-events-none absolute inset-x-[28%] bottom-[10%] h-[7%] rounded-[50%] bg-[rgba(247,201,72,0.5)] blur-xl" />
         </>
       )}
-      <div ref={tilt} className="stage-tilt absolute inset-0 [transform-style:preserve-3d]">
+      <div ref={tilt} className="stage-tilt pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
         {STAGE.map((p, i) => {
           const o = offset(i, active);
           const t = place(o, variant);
@@ -112,9 +116,9 @@ export function StageFlow({ variant = "stage", className = "absolute inset-0" }:
                 zIndex: t.z,
                 transition: jumped ? "none" : "transform 700ms cubic-bezier(0.2,0.8,0.2,1), opacity 500ms ease",
               }}
-              className={`absolute left-1/2 top-1/2 aspect-square will-change-transform [transform-style:preserve-3d] ${
+              className={`pointer-events-auto absolute left-1/2 top-1/2 aspect-square will-change-transform [transform-style:preserve-3d] ${
                 isStage ? "h-[115%]" : "h-[96%]"
-              } ${on ? "" : "cursor-pointer max-md:pointer-events-none max-md:!opacity-0"}`}
+              } ${on ? "" : "cursor-pointer max-md:!pointer-events-none max-md:!opacity-0"}`}
             >
               <div className={`h-full w-full [transform-style:preserve-3d] ${on ? "stage-spin" : ""}`}>
                 <div className={`relative h-full w-full [transform-style:preserve-3d] ${on ? "stage-swing" : ""}`}>
@@ -130,6 +134,18 @@ export function StageFlow({ variant = "stage", className = "absolute inset-0" }:
                     sizes="440px"
                     className="object-contain drop-shadow-2xl"
                   />
+                  {on && (
+                    <Link
+                      href={`/shop/${p.slug}`}
+                      aria-label={`Buy ${p.name}`}
+                      draggable={false}
+                      onClick={(e) => {
+                        // A mouse swipe ends in a click too: do not open the page for it.
+                        if (drag.current.moved && e.detail !== 0) e.preventDefault();
+                      }}
+                      className="absolute inset-x-[6%] inset-y-[12%] rounded-3xl"
+                    />
+                  )}
                 </div>
               </div>
             </div>

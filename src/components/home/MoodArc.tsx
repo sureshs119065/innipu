@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { STAGE } from "@/lib/home-stage";
 import { discountPct, rupees } from "@/lib/showcase";
@@ -9,6 +10,7 @@ import type { CardData } from "@/components/showcase/ShowcaseCard";
 
 
 export function MoodArc({ cards }: { cards: CardData[] }) {
+  const router = useRouter();
   const [i, setI] = useState(2);
   const x = useRef(0);
   const items = STAGE.map((f) => ({ f, c: cards.find((c) => c.slug === f.slug)! })).filter((v) => v.c);
@@ -36,7 +38,11 @@ export function MoodArc({ cards }: { cards: CardData[] }) {
               type="button"
               aria-label={`${f.mood}: ${c.name}`}
               aria-pressed={!o}
-              onClick={() => go(k)}
+              onClick={(e) => {
+                if (e.detail !== 0 && Math.abs(e.clientX - x.current) > 40) return; // end of a swipe
+                if (o) go(k);
+                else router.push(`/shop/${c.slug}`);
+              }}
               style={{
                 left: `calc(50% + ${o * 21}% - 90px)`,
                 top: 50 + a * a * 12,
