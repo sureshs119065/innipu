@@ -11,10 +11,10 @@
     "test:e2e:ui": "playwright test --ui",
     "test:install": "playwright install --with-deps chromium",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "stage-textures": "node scripts/stage-textures.mjs"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.47.10",
     "@vercel/analytics": "^2.0.1",
@@ -23,7 +23,6 @@
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "three": "^0.171.0",
     "zod": "^3.24.1",
     "zustand": "^5.0.2"
   },
@@ -33,7 +32,6 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@types/three": "^0.171.0",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",

@@ -29,8 +29,9 @@ function hasWebGL() {
 
 export function TinCanvas({ onReady, variant = "ring", className = "absolute inset-0" }: { onReady: () => void; variant?: "ring" | "stage"; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
-  const [enabled, setEnabled] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [capable, setCapable] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [seen, setSeen] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -40,26 +41,34 @@ export function TinCanvas({ onReady, variant = "ring", className = "absolute ins
       setFailed(true);
       return;
     }
-    const start = () => setEnabled(true);
+    const start = () => setCapable(true);
     if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(start, { timeout: 1500 });
+      const id = window.requestIdleCallback(start, { timeout: 500 });
       return () => window.cancelIdleCallback(id);
     }
-    const id = setTimeout(start, 800);
+    const id = setTimeout(start, 300);
     return () => clearTimeout(id);
   }, []);
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "80px" });
+    // The WebGL scene is created only once its block is close to the screen, so the page does not start
+    // two 3D scenes (and upload every texture twice) at load. It pauses again when scrolled away.
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setVisible(e.isIntersecting);
+        if (e.isIntersecting) setSeen(true);
+      },
+      { rootMargin: "200px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
     <div ref={host} className={className}>
-      {enabled && !failed && (
+      {capable && seen && !failed && (
         <Boundary onError={() => setFailed(true)}>
           <TinScene visible={visible} onReady={onReady} variant={variant} />
         </Boundary>

@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { STAGE, stageIndex } from "@/lib/home-stage";
 import { STAGE_DELAY, setStageFlavor, useStagePaused, useStageFlavor } from "@/stores/stage";
-import { TinCanvas } from "@/components/three/TinCanvas";
+import { StageFlow } from "./StageFlow";
 import { ShowcaseCard, type CardData } from "@/components/showcase/ShowcaseCard";
 
 const word = "font-display text-[clamp(3.5rem,20vw,6rem)] font-extrabold leading-none lg:text-[9vw]";
@@ -13,7 +12,6 @@ export function FlavorCarousel({ cards }: { cards: CardData[] }) {
   const slug = useStageFlavor();
   const paused = useStagePaused();
   const i = stageIndex(slug);
-  const [ready, setReady] = useState(false);
   const x = useRef(0);
   const f = STAGE[i];
   const card = cards.find((c) => c.slug === f.slug);
@@ -40,12 +38,7 @@ export function FlavorCarousel({ cards }: { cards: CardData[] }) {
         </div>
 
         <div role="img" aria-label={card ? card.name : f.name} className="relative h-[44svh] w-full lg:h-[62svh]">
-          {!ready && card && (
-            <div className="tin-float absolute inset-[2%]">
-              <Image src={card.image} alt="" fill sizes="400px" className="object-contain drop-shadow-2xl" />
-            </div>
-          )}
-          <TinCanvas onReady={() => setReady(true)} />
+          <StageFlow variant="ring" className="absolute inset-0" />
         </div>
 
         {card && (

@@ -84,7 +84,7 @@ function Ring({ reduced, onReady, variant }: { reduced: boolean; onReady: () => 
   const isStage = variant === "stage";
   const slug = useStageFlavor();
   const active = stageIndex(slug);
-  const textures = useLoader(THREE.TextureLoader, SHOWCASE.map((s) => s.image));
+  const textures = useLoader(THREE.TextureLoader, SHOWCASE.map((s) => s.texture));
   const shadow = useMemo(makeShadow, []);
   const glow = useMemo(() => makeGlow("255,214,110"), []);
   const halo = useMemo(() => makeGlow("247,201,72"), []);
@@ -102,7 +102,7 @@ function Ring({ reduced, onReady, variant }: { reduced: boolean; onReady: () => 
   useEffect(() => {
     textures.forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = gl.capabilities.getMaxAnisotropy();
+      t.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
       t.needsUpdate = true;
     });
     onReady();
@@ -288,6 +288,30 @@ function Ring({ reduced, onReady, variant }: { reduced: boolean; onReady: () => 
   );
 }
 
+/**
+ * Watches the real frame time. If the device cannot hold ~30fps, the scene drops to normal resolution (dpr 1),
+ * so slow laptops and phones stay smooth instead of lagging.
+ */
+function AutoQuality() {
+  const setDpr = useThree((s) => s.setDpr);
+  const slow = useRef({ frames: 0, total: 0, done: false });
+  useFrame((_, dt) => {
+    const q = slow.current;
+    if (q.done || dt > 0.5) return; // ignore the first long frame (shader compile) and tab switches
+    q.frames++;
+    q.total += dt;
+    if (q.frames >= 45) {
+      if (q.total / q.frames > 0.034) {
+        setDpr(1);
+        q.done = true;
+      }
+      q.frames = 0;
+      q.total = 0;
+    }
+  });
+  return null;
+}
+
 function FrameGate({ visible }: { visible: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
@@ -310,13 +334,14 @@ export default function TinScene({ visible, onReady, variant = "ring" }: { visib
   return (
     <Canvas
       aria-hidden="true"
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       frameloop={!visible ? "never" : reduced ? "demand" : "always"}
       camera={{ position: [0, 0.15, 5.6], fov: 35 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: false, alpha: true, powerPreference: "high-performance", stencil: false, depth: true }}
       style={{ touchAction: "pan-y" }}
     >
       <FrameGate visible={visible} />
+      <AutoQuality />
       <ambientLight intensity={1} />
       <Suspense fallback={null}>
         <Ring reduced={reduced} onReady={onReady} variant={variant} />

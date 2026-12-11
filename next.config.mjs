@@ -30,7 +30,7 @@ const nextConfig = {
     ],
   },
   experimental: {
-    optimizePackageImports: ["lucide-react", "@react-three/fiber", "three"],
+    optimizePackageImports: ["lucide-react"],
   },
   async headers() {
     return [
