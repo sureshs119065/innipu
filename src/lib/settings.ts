@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { COD_FEE_PAISE, FLAT_SHIPPING_PAISE, FREE_SHIPPING_MIN_PAISE } from "@/lib/checkout/constants";
 
@@ -10,7 +11,7 @@ export const DEFAULT_SHIPPING: ShippingSettings = {
 };
 
 /** Admin-editable shipping rules; falls back to the constants if the table is missing or unreadable. */
-export async function getShippingSettings(): Promise<ShippingSettings> {
+async function readShippingSettings(): Promise<ShippingSettings> {
   try {
     const { data } = await getAdminClient()
       .from("shipping_settings")
@@ -23,3 +24,5 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
     return DEFAULT_SHIPPING;
   }
 }
+
+export const getShippingSettings = unstable_cache(readShippingSettings, ["shipping-settings"], { revalidate: 60, tags: ["shipping"] });

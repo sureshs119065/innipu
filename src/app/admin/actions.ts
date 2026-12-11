@@ -280,6 +280,7 @@ export async function saveShippingSettings(fd: FormData) {
   if ([flat, free, cod].some((v) => !Number.isFinite(v) || v < 0 || v > 10_000_000)) return back("/admin/shipping", "error", "Enter valid amounts");
   const { error } = await sb.from("shipping_settings").upsert({ id: 1, flat_shipping_paise: flat, free_shipping_min_paise: free, cod_fee_paise: cod, updated_at: new Date().toISOString() });
   if (error) return back("/admin/shipping", "error", "Could not save. Run the 0007 migration first.");
+  revalidateTag("shipping");
   return back("/admin/shipping", "ok", "Shipping charges saved");
 }
 
