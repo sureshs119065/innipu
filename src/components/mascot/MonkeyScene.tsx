@@ -806,6 +806,7 @@ export function MonkeyScene(props: Props) {
       orthographic
       flat
       frameloop={visible ? "always" : "never"}
+      style={{ pointerEvents: "none" }}
       dpr={[1, 1.5]}
       camera={{ position: [0, 0, 1000], near: 1, far: 3000, zoom: 1 }}
       gl={{ alpha: true, antialias: !coarse, powerPreference: "low-power" }}
