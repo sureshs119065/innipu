@@ -12,28 +12,26 @@ import { OriginBento } from "@/components/home/OriginBento";
 import { Stats } from "@/components/home/Stats";
 import { WallOfLove } from "@/components/home/WallOfLove";
 import { Faq } from "@/components/home/Faq";
-import { SHOWCASE } from "@/lib/showcase";
+import { STAGE_SLUGS } from "@/lib/home-stage";
 import { getShowcaseCards } from "@/lib/shop/showcase-data";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = pageMeta(
-  "South Indian sweets, made with real ghee",
-  "Order Mysore Pak, Palkova, Halwa and Laddu online. Real ghee, loud flavor, delivered fresh.",
+  "Chikkis, candies and sweet balls",
+  "Order Peanut Chikki, Sesame Chikki, Orange, Mint and Pan Candy, Kamarcut and more online. Packed fresh and delivered.",
   "/",
 );
 
-const LINEUP = [
-  "cashew-mysore-pak", "classic-palkova", "tirunelveli-halwa", "motichoor-laddu", "badam-halwa",
-  "kesar-palkova", "dry-fruit-laddu", "mini-petti", "classic-petti", "mysore-pak-gift-tin",
-];
-
 export default async function HomePage() {
-  const [catalog, stage, lineup] = await Promise.all([getCatalog(), getShowcaseCards(SHOWCASE.map((s) => s.slug)), getShowcaseCards(LINEUP)]);
+  const catalog = await getCatalog();
+  // The lineup shows every real product that is visible in the shop, so new products appear here automatically.
+  const lineupSlugs = catalog.filter((p) => !p.isDemo).map((p) => p.slug);
+  const [stage, lineup] = await Promise.all([getShowcaseCards(STAGE_SLUGS), getShowcaseCards(lineupSlugs)]);
   return (
     <div className="bg-night-950 text-cream">
       <StageAutoplay />
-      <Hero />
+      <Hero cards={stage} />
       <SweetPopStrip />
       <div className="bg-cream px-4 py-10 text-ink">
         <div className="mx-auto max-w-screen-xl">

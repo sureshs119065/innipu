@@ -2,19 +2,23 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { FLAVORS } from "@/lib/flavors";
-import { rupees, showcaseFor } from "@/lib/showcase";
+import { STAGE, stageItem } from "@/lib/home-stage";
+import { rupees } from "@/lib/showcase";
 import { setStageFlavor, useStageFlavor } from "@/stores/stage";
 import { TinCanvas } from "@/components/three/TinCanvas";
+import type { CardData } from "@/components/showcase/ShowcaseCard";
 
-export function HeroStage() {
+export function HeroStage({ cards = [] }: { cards?: CardData[] }) {
   const [ready, setReady] = useState(false);
   const slug = useStageFlavor();
-  const item = showcaseFor(slug);
+  const item = stageItem(slug);
+  const live = cards.find((c) => c.slug === item.slug);
+  const name = live?.name ?? item.name;
+  const price = live?.pricePaise || item.pricePaise;
 
   return (
     <div data-hero-stage className="mx-auto w-full max-w-[960px]">
-      <div role="img" aria-label={`${item.name}, INIPPU`} className="relative h-[min(46svh,380px)] w-full">
+      <div role="img" aria-label={`${name}, INIPPU`} className="relative h-[min(46svh,380px)] w-full">
         <div className="absolute inset-x-1/4 bottom-3 h-10 rounded-[50%] bg-black/45 blur-2xl" />
         <div
           className={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 ${
@@ -29,23 +33,22 @@ export function HeroStage() {
       </div>
 
       <p aria-live="polite" className="relative z-10 mb-1 text-center font-display text-lg font-bold text-cream drop-shadow">
-        {item.name} <span className="text-flavor-mysore">· {rupees(item.pricePaise)}</span>
+        {name} <span className="text-flavor-mysore">· {rupees(price)}</span>
       </p>
       <div role="group" aria-label="Choose a sweet" className="relative z-10 flex justify-center gap-1.5">
-        {FLAVORS.map((f) => {
-          const p = showcaseFor(f.slug);
-          const on = f.slug === slug;
+        {STAGE.map((p) => {
+          const on = p.slug === item.slug;
           return (
             <button
-              key={f.slug}
+              key={p.slug}
               type="button"
               aria-label={`Show ${p.name}`}
               aria-pressed={on}
-              onClick={() => setStageFlavor(f.slug)}
+              onClick={() => setStageFlavor(p.slug)}
               className="flex h-12 w-12 items-center justify-center"
             >
               <span
-                style={{ backgroundColor: f.bg }}
+                style={{ backgroundColor: p.bg }}
                 className={`relative h-10 w-10 overflow-hidden rounded-full border-2 transition-all duration-300 ${
                   on ? "scale-110 border-cream shadow-[0_0_18px_rgba(247,201,72,0.7)]" : "border-transparent opacity-70 hover:opacity-100"
                 }`}

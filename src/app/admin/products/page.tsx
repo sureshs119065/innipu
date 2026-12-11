@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { Banner, Btn, one, type SP } from "@/components/admin/ui";
 import { ProductFields } from "@/components/admin/ProductFields";
 import { saveProduct, toggleProduct } from "@/app/admin/actions";
@@ -9,7 +11,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
   await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q).trim();
-  let query = getAdminClient().from("products").select("id,name,slug,is_active,is_demo,town,variants(id)").order("name");
+  let query = getAdminClient().from("products").select("id,name,slug,is_active,is_demo,town,image_url,variants(id)").order("name");
   if (q) query = query.ilike("name", `%${q.replace(/[%_,]/g, "")}%`);
   const { data } = await query;
 
@@ -36,11 +38,17 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
       <ul className="grid gap-2 md:grid-cols-2">
         {(data ?? []).map((p) => (
           <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white shadow-sm ring-1 ring-ink/10 p-4">
+            <Link href={`/admin/products/${p.id}`} aria-hidden tabIndex={-1} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-cream ring-1 ring-ink/10">
+              {p.image_url && <Image src={p.image_url} alt="" fill sizes="56px" className="object-contain" />}
+            </Link>
             <Link href={`/admin/products/${p.id}`} className="min-w-0 flex-1">
               <span className="block truncate font-semibold underline-offset-2 hover:underline">{p.name}</span>
               <span className="block text-sm text-ink/70">
-                {p.variants.length} variants{p.town ? ` · ${p.town}` : ""}{p.is_demo ? " · demo" : ""}{p.is_active ? "" : " · hidden"}
+                {p.variants.length} {p.variants.length === 1 ? "size" : "sizes"}{p.town ? ` · ${p.town}` : ""}{p.is_demo ? " · demo" : ""}{p.is_active ? "" : " · hidden"}
               </span>
+            </Link>
+            <Link href={`/admin/products/${p.id}`} className="inline-flex min-h-touch items-center gap-1.5 rounded-full bg-flavor-mysore px-4 text-base font-semibold text-ink">
+              <Pencil size={16} aria-hidden /> Edit
             </Link>
             <form action={toggleProduct}>
               <input type="hidden" name="id" value={p.id} />

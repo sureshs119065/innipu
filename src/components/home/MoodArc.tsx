@@ -3,17 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { FLAVORS } from "@/lib/flavors";
+import { STAGE } from "@/lib/home-stage";
 import { discountPct, rupees } from "@/lib/showcase";
 import type { CardData } from "@/components/showcase/ShowcaseCard";
 
-const MOODS = ["Cranky", "Homesick", "Cozy", "Happy", "Festive"];
 
 export function MoodArc({ cards }: { cards: CardData[] }) {
   const [i, setI] = useState(2);
   const x = useRef(0);
-  const go = (k: number) => setI(Math.max(0, Math.min(FLAVORS.length - 1, k)));
-  const items = FLAVORS.map((f) => ({ f, c: cards.find((c) => c.flavor === f.slug)! })).filter((v) => v.c);
+  const items = STAGE.map((f) => ({ f, c: cards.find((c) => c.slug === f.slug)! })).filter((v) => v.c);
+  const go = (k: number) => setI(Math.max(0, Math.min(items.length - 1, k)));
   const cur = items[i];
 
   return (
@@ -35,7 +34,7 @@ export function MoodArc({ cards }: { cards: CardData[] }) {
             <button
               key={f.slug}
               type="button"
-              aria-label={`${MOODS[k]}: ${c.name}`}
+              aria-label={`${f.mood}: ${c.name}`}
               aria-pressed={!o}
               onClick={() => go(k)}
               style={{
@@ -55,7 +54,7 @@ export function MoodArc({ cards }: { cards: CardData[] }) {
       {cur && (
         <div aria-live="polite" className="mx-auto flex max-w-md items-center gap-3 rounded-full bg-cream py-3 pl-6 pr-3 text-ink">
           <div className="min-w-0 flex-1">
-            <p className="font-display text-lg font-extrabold leading-tight">{MOODS[i]}: {cur.c.name}</p>
+            <p className="font-display text-lg font-extrabold leading-tight">{cur.f.mood}: {cur.c.name}</p>
             <p className="text-sm">
               <b>{rupees(cur.c.pricePaise)}</b>
               {discountPct(cur.c.pricePaise, cur.c.mrpPaise) > 0 && (

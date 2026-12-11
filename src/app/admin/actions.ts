@@ -50,6 +50,22 @@ export async function toggleProduct(fd: FormData) {
   return back("/admin/products", "ok", "Updated");
 }
 
+/** Deletes a product with its sizes and stock. Refused while any of its stock is reserved by an open order. */
+export async function deleteProduct(fd: FormData) {
+  const sb = await db();
+  const id = str(fd, "id");
+  const path = `/admin/products/${id}`;
+  if (str(fd, "confirm") !== "on") return back(path, "error", "Tick the box to confirm the delete");
+  const { data: p } = await sb.from("products").select("slug,variants(id,batches(qty_reserved))").eq("id", id).maybeSingle();
+  if (!p) return back("/admin/products", "error", "Product not found");
+  const reserved = (p.variants as { batches: { qty_reserved: number }[] }[]).some((v) => v.batches.some((b) => b.qty_reserved > 0));
+  if (reserved) return back(path, "error", "This product has stock reserved for open orders. Hide it instead, or finish those orders first.");
+  const { error } = await sb.from("products").delete().eq("id", id);
+  if (error) return back(path, "error", "Could not delete the product");
+  refreshShop(p.slug);
+  return back("/admin/products", "ok", "Product deleted");
+}
+
 export async function saveVariant(fd: FormData) {
   const sb = await db();
   const p = variantSchema.safeParse(form(fd));
@@ -68,12 +84,17 @@ export async function saveVariant(fd: FormData) {
 export async function addBatch(fd: FormData) {
   const sb = await db();
   const p = batchSchema.safeParse(form(fd));
-  if (!p.success) return back("/admin/stock", "error", issue(p.error));
+  if (!p.success) {
+    const ret = str(fd, "return_to");
+    return back(/^\/admin\/products\/[0-9a-f-]{36}$/i.test(ret) ? ret : "/admin/stock", "error", issue(p.error));
+  }
   const { qty, ...row } = p.data;
+  const ret = str(fd, "return_to");
+  const to = /^\/admin\/products\/[0-9a-f-]{36}$/i.test(ret) ? ret : "/admin/stock";
   const { error } = await sb.from("batches").insert({ ...row, qty_on_hand: qty });
-  if (error) return back("/admin/stock", "error", error.code === "23505" ? "Batch code already used for this variant" : "Could not add the batch");
+  if (error) return back(to, "error", error.code === "23505" ? "Batch code already used for this variant" : "Could not add the batch");
   refreshShop();
-  return back("/admin/stock", "ok", "Batch added");
+  return back(to, "ok", `Added ${qty} to stock`);
 }
 
 export async function setBatchQty(fd: FormData) {

@@ -1,6 +1,7 @@
 import { ShowcaseCard, type CardData } from "@/components/showcase/ShowcaseCard";
 
 export function Lineup({ cards }: { cards: CardData[] }) {
+  if (!cards.length) return null;
   return (
     <section id="lineup" aria-labelledby="lineup-title" className="bg-cream px-3 py-14 text-ink lg:px-8">
       <h2 id="lineup-title" className="mb-8 text-center text-[34px] font-extrabold lg:text-6xl">CHOOSE YOUR * SWEET LINEUP</h2>

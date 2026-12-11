@@ -3,8 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { FLAVORS } from "@/lib/flavors";
-import { SHOWCASE } from "@/lib/showcase";
+import { STAGE as SHOWCASE, stageIndex } from "@/lib/home-stage";
 import { STAGE_DELAY, setStageFlavor, useStageFlavor } from "@/stores/stage";
 
 const N = SHOWCASE.length;
@@ -84,7 +83,7 @@ function Ring({ reduced, onReady, variant }: { reduced: boolean; onReady: () => 
   const { size: SIZE, radius: RADIUS, lift } = CFG[variant];
   const isStage = variant === "stage";
   const slug = useStageFlavor();
-  const active = FLAVORS.findIndex((f) => f.slug === slug);
+  const active = stageIndex(slug);
   const textures = useLoader(THREE.TextureLoader, SHOWCASE.map((s) => s.image));
   const shadow = useMemo(makeShadow, []);
   const glow = useMemo(() => makeGlow("255,214,110"), []);
@@ -163,7 +162,7 @@ function Ring({ reduced, onReady, variant }: { reduced: boolean; onReady: () => 
       // fling then snap to nearest product
       const snapped = Math.round((target.current - d.vel * 4) / STEP);
       target.current = snapped * STEP;
-      setStageFlavor(FLAVORS[((snapped % N) + N) % N].slug);
+      setStageFlavor(SHOWCASE[((snapped % N) + N) % N].slug);
       invalidate();
     };
     const leave = () => (pointer.current = { x: 0, y: 0 });

@@ -3,8 +3,13 @@ import { productImage } from "@/lib/product-images";
 import type { CardData } from "@/components/showcase/ShowcaseCard";
 import type { Product } from "@/types/shop";
 
-// Fallback rows mirror supabase/seed.sql so the showcase still renders without Supabase.
+// Fallback rows so the showcase still renders if the database is unreachable. Live data always wins.
 const FALLBACK: Record<string, [string, Product["flavor"], string, number, string]> = {
+  "peanut-chikki": ["Peanut Chikki", null, "", 30000, "200 g"],
+  "orange-candy": ["Orange Candy", null, "", 30000, "300 g"],
+  "pan-candy": ["Pan Candy", null, "", 30000, "300 g"],
+  "mint-candy": ["Mint Candy", null, "", 30000, "300 g"],
+  "sweet-coconut-ball": ["Sweet Coconut Ball", null, "", 30000, "200 g"],
   "cashew-mysore-pak": ["Cashew Mysore Pak", "mysore-pak", "Mysuru", 29000, "250 g"],
   "classic-palkova": ["Classic Palkova", "palkova", "Srivilliputhur", 21000, "250 g"],
   "kesar-palkova": ["Kesar Palkova", "palkova", "Srivilliputhur", 30000, "250 g"],
@@ -32,7 +37,7 @@ export async function getShowcaseCards(slugs: string[]): Promise<CardData[]> {
         slug,
         name: live?.name ?? fb?.[0] ?? slug,
         flavor: live?.flavor ?? fb?.[1] ?? null,
-        town: live?.town ?? fb?.[2] ?? null,
+        town: live?.town ?? (fb?.[2] || null),
         image: live?.imageUrl ?? productImage(slug) ?? "",
         pricePaise: v?.pricePaise ?? fb?.[3] ?? 0,
         mrpPaise: v?.mrpPaise ?? mrpOf(fb?.[3] ?? 0),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FLAVORS } from "@/lib/flavors";
+import { STAGE, stageIndex } from "@/lib/home-stage";
 import { STAGE_DELAY, setStageFlavor, setStagePaused, useStageFlavor } from "@/stores/stage";
 
 const STAGES = "[data-hero-stage], #flavors";
@@ -71,8 +71,7 @@ export function StageAutoplay() {
     if (paused) return;
     const start = performance.now();
     const id = window.setTimeout(() => {
-      const i = FLAVORS.findIndex((f) => f.slug === slug);
-      setStageFlavor(FLAVORS[(i + 1) % FLAVORS.length].slug);
+      setStageFlavor(STAGE[(stageIndex(slug) + 1) % STAGE.length].slug);
     }, Math.max(0, STAGE_DELAY - elapsed.current));
     return () => {
       window.clearTimeout(id);
