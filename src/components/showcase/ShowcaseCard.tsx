@@ -34,7 +34,7 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
   const soldOut = !!d.product && !variants.some((x) => x.availableQty > 0);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[22px] bg-white text-ink shadow-[0_10px_30px_-12px_rgba(11,18,38,0.25)] transition-transform duration-300 hover:-translate-y-1">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] bg-white text-ink shadow-[0_10px_30px_-12px_rgba(11,18,38,0.25)] transition-transform duration-300 hover:-translate-y-1">
       <Link href={`/shop/${d.slug}`} className="relative block aspect-[4/3.4] overflow-hidden bg-gradient-to-b from-[#f4efe6] to-[#e9e2d4]">
         <Image
           src={d.image}
@@ -57,7 +57,7 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
             {d.town} Special
           </span>
         )}
-        <h3 className="text-[15px] font-medium leading-snug">{d.name}</h3>
+        <h3 className="min-h-[2.6em] text-[15px] font-medium leading-snug">{d.name}</h3>
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-lg font-bold">{rupees(price)}</span>
           {off > 0 && (
@@ -68,16 +68,16 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
           )}
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+        <div className="mt-auto flex flex-col gap-2 pt-1">
           {variants.length > 1 ? (
-            <div role="group" aria-label="Pack size" className="flex gap-1">
+            <div role="group" aria-label="Pack size" className="grid grid-cols-2 gap-1.5">
               {variants.map((x, k) => (
                 <button
                   key={x.id}
                   type="button"
                   aria-pressed={k === vi}
                   onClick={() => setVi(k)}
-                  className={`min-h-[40px] rounded-lg border px-2.5 text-sm transition-colors ${
+                  className={`min-h-[40px] rounded-lg border px-2 text-sm transition-colors ${
                     k === vi ? "border-ink/30 bg-[#ececef]" : "border-ink/10 bg-white text-ink/60"
                   }`}
                 >
@@ -86,10 +86,10 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
               ))}
             </div>
           ) : (
-            <span className="rounded-lg border border-ink/15 bg-[#ececef] px-3 py-2 text-sm">{v?.label ?? d.weight}</span>
+            <span className="rounded-lg border border-ink/15 bg-[#ececef] px-3 py-2 text-center text-sm">{v?.label ?? d.weight}</span>
           )}
           {soldOut ? (
-            <span className="rounded-xl bg-ink/10 px-4 py-2.5 text-sm font-semibold text-ink/60">Sold out</span>
+            <span className="rounded-xl bg-ink/10 px-4 py-2.5 text-center text-sm font-semibold text-ink/60">Sold out</span>
           ) : v && d.product ? (
             <button
               type="button"
@@ -98,12 +98,12 @@ export function ShowcaseCard({ d, priority = false, compact = false }: { d: Card
                 addItem({ variantId: v.id, productSlug: d.slug, name: d.name, label: v.label, flavor: d.flavor, unitPaise: v.pricePaise })
               }
               aria-label={`Add ${d.name}, ${v.label}, to cart`}
-              className="rounded-xl bg-[#2fb3c0] px-6 py-2.5 font-semibold text-white transition active:scale-95 disabled:opacity-40"
+              className="min-h-touch w-full rounded-xl bg-[#2fb3c0] px-4 py-2.5 text-center font-semibold text-white transition active:scale-95 disabled:opacity-40"
             >
               Add
             </button>
           ) : (
-            <Link href={`/shop/${d.slug}`} className="rounded-xl bg-[#2fb3c0] px-6 py-2.5 font-semibold text-white">
+            <Link href={`/shop/${d.slug}`} className="flex min-h-touch w-full items-center justify-center rounded-xl bg-[#2fb3c0] px-4 py-2.5 font-semibold text-white">
               Add
             </Link>
           )}

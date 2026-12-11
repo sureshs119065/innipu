@@ -66,7 +66,7 @@ export function GiftBuilder({ options }: { options: BoxOption[] }) {
   }
 
   return (
-    <div className="pb-48">
+    <div className="pb-4">
       <fieldset>
         <legend className="mb-2 font-display text-xl font-bold">Pick a box size</legend>
         <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export function GiftBuilder({ options }: { options: BoxOption[] }) {
         })}
       </ul>
 
-      <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-40 lg:bottom-0 border-t border-ink/10 bg-cream/95 px-4 py-3 backdrop-blur-md">
+      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-30 -mx-4 mt-6 border-t border-ink/10 bg-cream/95 px-4 py-3 backdrop-blur-md lg:bottom-0">
         <div className="mx-auto max-w-screen-sm">
           <div
             role="progressbar"

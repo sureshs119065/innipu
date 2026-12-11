@@ -6,7 +6,7 @@ export function Lineup({ cards }: { cards: CardData[] }) {
       <h2 id="lineup-title" className="mb-8 text-center text-[34px] font-extrabold lg:text-6xl">CHOOSE YOUR * SWEET LINEUP</h2>
       <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
         {cards.map((c, k) => (
-          <li key={c.slug}>
+          <li key={c.slug} className="min-w-0">
             <ShowcaseCard d={c} priority={k < 2} compact />
           </li>
         ))}
