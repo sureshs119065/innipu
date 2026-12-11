@@ -1,10 +1,11 @@
 import { Check, Field } from "@/components/admin/ui";
+import { ImageManager } from "@/components/admin/ImageManager";
 import { FLAVORS } from "@/lib/flavors";
 
 export type ProductRow = {
   id: string; name: string; slug: string; description: string | null; flavor: string | null; type: "pack" | "tin";
   town: string | null; origin_shop: string | null; ingredients: string[]; allergens: string[]; dietary: string[];
-  shelf_life_days: number; image_url: string | null; is_active: boolean;
+  shelf_life_days: number; image_url: string | null; gallery: string[] | null; is_active: boolean;
 };
 
 export function ProductFields({ p }: { p?: ProductRow }) {
@@ -28,8 +29,8 @@ export function ProductFields({ p }: { p?: ProductRow }) {
         <Field label="Town" name="town" defaultValue={p?.town ?? ""} />
         <Field label="Origin shop" name="origin_shop" defaultValue={p?.origin_shop ?? ""} />
         <Field label="Shelf life (days)" name="shelf_life_days" type="number" min={1} max={365} required defaultValue={p?.shelf_life_days ?? 15} />
-        <Field label="Image URL (Cloudinary)" name="image_url" type="url" defaultValue={p?.image_url ?? ""} />
       </div>
+      <ImageManager main={p?.image_url ?? null} gallery={p?.gallery ?? []} />
       <label className="block">
         <span className="label">Description</span>
         <textarea className="field min-h-[96px]" name="description" maxLength={2000} defaultValue={p?.description ?? ""} />

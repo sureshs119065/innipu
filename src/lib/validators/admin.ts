@@ -20,6 +20,11 @@ export const productSchema = z.object({
   dietary: list,
   shelf_life_days: z.coerce.number().int().min(1).max(365),
   image_url: z.string().trim().url().or(z.literal("")).optional().transform((v) => v || null),
+  gallery: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? "").split("\n").map((s) => s.trim()).filter(Boolean))
+    .pipe(z.array(z.string().url().startsWith("https://")).max(7, "Up to 8 photos in total")),
   is_active: check,
 });
 

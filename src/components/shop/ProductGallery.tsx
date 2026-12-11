@@ -9,11 +9,12 @@ import type { Product } from "@/types/shop";
 export function ProductGallery({ product: p }: { product: Product }) {
   const flavor = FLAVORS.find((f) => f.slug === p.flavor);
   const bg = flavor?.bg ?? "#FFF0CC";
-  const slides = [
-    "main",
+  const photos = [p.imageUrl, ...(p.gallery ?? [])].filter((u): u is string => Boolean(u));
+  const slides: string[] = [
+    ...(photos.length ? photos.map((_, n) => `photo-${n}`) : ["main"]),
     ...(p.town ? ["origin"] : []),
     "fresh",
-  ] as const;
+  ];
   const ref = useRef<HTMLUListElement>(null);
   const [i, setI] = useState(0);
 
@@ -34,12 +35,17 @@ export function ProductGallery({ product: p }: { product: Product }) {
             className="relative flex aspect-square w-full shrink-0 snap-center items-center justify-center p-6 text-center text-ink"
             style={{ background: bg }}
           >
-            {s === "main" &&
-              (p.imageUrl ? (
-                <Image src={p.imageUrl} alt={p.name} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
-              ) : (
-                <SweetArt slug={flavor?.slug ?? "petti"} accent={flavor?.accent ?? "#E0B35C"} className="h-44 w-auto" />
-              ))}
+            {s.startsWith("photo-") && (
+              <Image
+                src={photos[Number(s.slice(6))]}
+                alt={s === "photo-0" ? p.name : `${p.name}, photo ${Number(s.slice(6)) + 1}`}
+                fill
+                priority={s === "photo-0"}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
+            )}
+            {s === "main" && <SweetArt slug={flavor?.slug ?? "petti"} accent={flavor?.accent ?? "#E0B35C"} className="h-44 w-auto" />}
             {s === "origin" && (
               <div>
                 <p className="text-base font-medium">Made in</p>

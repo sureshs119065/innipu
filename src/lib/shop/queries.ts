@@ -10,7 +10,7 @@ type VariantRow = { id: string; sku: string; label: string; weight_g: number; pr
 type ProductRow = {
   id: string; slug: string; name: string; description: string | null; flavor: Product["flavor"]; type: Product["type"];
   town: string | null; origin_shop: string | null; ingredients: string[]; allergens: string[]; dietary: string[];
-  shelf_life_days: number; image_url: string | null; is_demo: boolean; created_at: string; variants: VariantRow[];
+  shelf_life_days: number; image_url: string | null; gallery: string[] | null; is_demo: boolean; created_at: string; variants: VariantRow[];
 };
 
 const loadCatalog = async (): Promise<Product[]> => {
@@ -19,7 +19,7 @@ const loadCatalog = async (): Promise<Product[]> => {
   const { data, error } = await sb
     .from("products")
     .select(
-      "id,slug,name,description,flavor,type,town,origin_shop,ingredients,allergens,dietary,shelf_life_days,image_url,is_demo,created_at,variants(id,sku,label,weight_g,price_paise,mrp_paise,is_active)",
+      "id,slug,name,description,flavor,type,town,origin_shop,ingredients,allergens,dietary,shelf_life_days,image_url,gallery,is_demo,created_at,variants(id,sku,label,weight_g,price_paise,mrp_paise,is_active)",
     )
     .eq("is_active", true)
     .order("created_at", { ascending: true });
@@ -46,6 +46,7 @@ const loadCatalog = async (): Promise<Product[]> => {
       dietary: p.dietary,
       shelfLifeDays: p.shelf_life_days,
       imageUrl: p.image_url ?? productImage(p.slug),
+      gallery: p.gallery ?? [],
       isDemo: p.is_demo,
       createdAt: p.created_at,
       variants: p.variants

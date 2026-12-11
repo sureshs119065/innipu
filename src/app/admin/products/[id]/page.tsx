@@ -35,7 +35,7 @@ export default async function AdminProduct({ params, searchParams }: { params: P
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data } = await getAdminClient()
     .from("products")
-    .select("id,name,slug,description,flavor,type,town,origin_shop,ingredients,allergens,dietary,shelf_life_days,image_url,is_active,variants(id,sku,label,weight_g,price_paise,mrp_paise,gst_rate,is_active)")
+    .select("id,name,slug,description,flavor,type,town,origin_shop,ingredients,allergens,dietary,shelf_life_days,image_url,gallery,is_active,variants(id,sku,label,weight_g,price_paise,mrp_paise,gst_rate,is_active)")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();

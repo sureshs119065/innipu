@@ -26,6 +26,8 @@ export type Product = {
   dietary: string[];
   shelfLifeDays: number;
   imageUrl: string | null;
+  /** Extra photos shown after the main one on the product page. */
+  gallery?: string[];
   isDemo: boolean;
   createdAt: string;
   variants: Variant[];
