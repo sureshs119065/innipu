@@ -14,7 +14,7 @@ npm run dev
 
 Open http://localhost:3000. Without Supabase keys the site shows demo data; orders and login need the keys.
 
-For a real database, create a Supabase project, run `supabase/migrations/0001` to `0004` in order, then `supabase/seed.sql` (optional demo products).
+For a real database, create a Supabase project, run `supabase/migrations/0001` to `0005` in order, then `supabase/seed.sql` (optional demo products).
 
 ## Scripts
 

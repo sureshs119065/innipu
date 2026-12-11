@@ -30,21 +30,28 @@ export async function POST(req: Request) {
     if (error?.code === "23505") return NextResponse.json({ ok: true, duplicate: true });
   }
 
-  const pay = body.payload?.payment?.entity;
-  if (pay && (body.event === "payment.captured" || body.event === "order.paid")) {
-    await settlePayment({
-      providerOrderId: pay.order_id,
-      providerPaymentId: pay.id,
-      amountPaise: pay.amount,
-      verified: true,
-      raw: body,
-    });
-  } else if (pay && body.event === "payment.failed") {
-    await sb
-      .from("payments")
-      .update({ status: "failed", failure_reason: pay.error_description ?? "payment failed", raw: body })
-      .eq("provider_order_id", pay.order_id)
-      .neq("status", "captured");
+  try {
+    const pay = body.payload?.payment?.entity;
+    if (pay && (body.event === "payment.captured" || body.event === "order.paid")) {
+      await settlePayment({
+        providerOrderId: pay.order_id,
+        providerPaymentId: pay.id,
+        amountPaise: pay.amount,
+        verified: true,
+        raw: body,
+      });
+    } else if (pay && body.event === "payment.failed") {
+      const { error } = await sb
+        .from("payments")
+        .update({ status: "failed", failure_reason: pay.error_description ?? "payment failed", raw: body })
+        .eq("provider_order_id", pay.order_id)
+        .neq("status", "captured");
+      if (error) throw error;
+    }
+  } catch {
+    // Forget the event id so Razorpay's retry is processed instead of being skipped as a duplicate.
+    if (eventId) await sb.from("webhook_events").delete().eq("id", eventId);
+    return NextResponse.json({ error: "processing failed" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }

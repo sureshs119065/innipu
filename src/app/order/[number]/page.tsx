@@ -5,6 +5,7 @@ import { AutoRefresh } from "@/components/checkout/AutoRefresh";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { formatINR } from "@/lib/format";
 import { waLink } from "@/lib/whatsapp";
+import { syncShipment } from "@/lib/account/tracking";
 
 export const metadata: Metadata = { title: "Your order | Mother Select", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ const STATUS: Record<string, string> = {
 };
 
 type Row = {
-  order_number: string; status: string; payment_method: string | null; subtotal_paise: number; discount_paise: number;
+  id: string; order_number: string; status: string; payment_method: string | null; subtotal_paise: number; discount_paise: number;
   shipping_paise: number; tax_paise: number; total_paise: number; gift_message: string | null;
   shipping_address: { full_name: string; line1: string; line2?: string; town: string; state: string; pincode: string };
   order_items: { id: string; product_name: string; variant_label: string; quantity: number; line_total_paise: number }[];
@@ -31,14 +32,16 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { number } = await params;
   const { t } = await searchParams;
   if (!t || !/^[0-9a-f-]{36}$/i.test(t)) notFound();
-  const { data } = await getAdminClient()
+  const load = async () => (await getAdminClient()
     .from("orders")
-    .select("order_number,status,payment_method,subtotal_paise,discount_paise,shipping_paise,tax_paise,total_paise,gift_message,shipping_address,order_items(id,product_name,variant_label,quantity,line_total_paise),shipments(awb_code,courier_name,tracking_url)")
+    .select("id,order_number,status,payment_method,subtotal_paise,discount_paise,shipping_paise,tax_paise,total_paise,gift_message,shipping_address,order_items(id,product_name,variant_label,quantity,line_total_paise),shipments(awb_code,courier_name,tracking_url)")
     .eq("order_number", number)
     .eq("access_token", t)
-    .maybeSingle();
-  const o = data as unknown as Row | null;
+    .maybeSingle()).data as unknown as Row | null;
+  let o = await load();
   if (!o) notFound();
+  // Guests have no account page, so pull courier updates here (30 minute cooldown inside syncShipment).
+  if (o.shipments.length && ["paid", "processing", "shipped"].includes(o.status) && (await syncShipment(o.id))) o = (await load()) ?? o;
   const a = o.shipping_address;
   const waiting = o.status === "pending" && o.payment_method !== "cod";
   const help = waLink(`Hi Mother Select, I need help with order ${o.order_number}.`);
@@ -50,6 +53,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <p className="text-base text-silk-700">Order {o.order_number}</p>
       <h1 className="mt-1 font-display text-4xl font-extrabold">{o.status === "cancelled" ? "Order cancelled" : "Thank you"}</h1>
       <p className="mt-2 text-lg" role="status">{STATUS[o.status] ?? o.status}</p>
+      {waiting && <p className="mt-2 text-base text-ink/80">If money was deducted from your account, your order will be confirmed automatically within a few minutes. This page refreshes by itself. If it is not confirmed in 30 minutes, the amount is refunded.</p>}
 
       {track && (
         <p className="mt-3 text-base">

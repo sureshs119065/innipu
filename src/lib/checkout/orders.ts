@@ -3,6 +3,7 @@ import { CheckoutError, type Quote } from "@/lib/checkout/pricing";
 import { RESERVE_MINUTES } from "@/lib/checkout/constants";
 import { createRazorpayOrder } from "@/lib/razorpay/server";
 import { createShiprocketOrder, shiprocketConfigured } from "@/lib/shiprocket/client";
+import { notifyOrderConfirmed } from "@/lib/notify";
 import type { PlaceInput } from "@/lib/validators/checkout";
 
 export type Placed = {
@@ -66,6 +67,7 @@ export async function placeOrder(input: PlaceInput, quote: Quote, userId: string
     });
     if (await sb.rpc("confirm_order", { p_order: placed.order_id }).then((r) => r.data === true)) {
       await finalizeOrder(placed.order_id);
+      await notifyOrderConfirmed(placed.order_id);
     }
     return { orderNumber: placed.order_number, token: placed.access_token, razorpay: null };
   }
@@ -107,17 +109,20 @@ export async function settlePayment(s: Settle): Promise<"confirmed" | "already" 
   }
 
   if (pay.status !== "captured") {
-    await sb
+    const { error } = await sb
       .from("payments")
       .update({ status: "captured", provider_payment_id: s.providerPaymentId, signature_verified: s.verified, raw: s.raw ?? null })
       .eq("id", pay.id);
+    if (error) throw new Error("payment update failed");
   } else if (s.verified) {
     await sb.from("payments").update({ signature_verified: true }).eq("id", pay.id);
   }
 
-  const { data: ok } = await sb.rpc("confirm_order", { p_order: pay.order_id });
+  const { data: ok, error: confirmError } = await sb.rpc("confirm_order", { p_order: pay.order_id });
+  if (confirmError) throw new Error("confirm_order failed");
   if (ok === true) {
     await finalizeOrder(pay.order_id);
+    await notifyOrderConfirmed(pay.order_id);
     return "confirmed";
   }
   const { data: order } = await sb.from("orders").select("status").eq("id", pay.order_id).single();

@@ -160,13 +160,22 @@ export function CheckoutForm() {
         }
         throw err;
       }
-      const v = await fetch("/api/checkout/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: s.token, ...paid }),
-      });
-      const vj = (await v.json()) as { error?: string };
-      if (!v.ok) throw new Error(vj.error ?? "Payment could not be verified.");
+      // The customer has already paid. A network or server hiccup here must not look like a failed payment:
+      // the Razorpay webhook confirms the order, and the order page waits for it.
+      let v: Response | null = null;
+      try {
+        v = await fetch("/api/checkout/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: s.token, ...paid }),
+        });
+      } catch {
+        v = null;
+      }
+      if (v && !v.ok && v.status < 500) {
+        const vj = (await v.json().catch(() => ({}))) as { error?: string };
+        throw new Error(vj.error ?? "Payment could not be verified.");
+      }
       trackEvent("purchase", {
         transaction_id: s.orderNumber,
         value: inr(quote?.totalPaise ?? localSubtotal),

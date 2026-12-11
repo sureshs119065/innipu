@@ -190,7 +190,7 @@ create sequence public.order_number_seq start 10001;
 
 create table public.orders (
   id uuid primary key default gen_random_uuid(),
-  order_number text not null unique default ('INI-' || nextval('public.order_number_seq')),
+  order_number text not null unique default ('MS-' || nextval('public.order_number_seq')),
   user_id uuid references public.profiles (id) on delete set null,
   access_token uuid not null default gen_random_uuid(),
   contact_email text,

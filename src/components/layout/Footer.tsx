@@ -7,7 +7,7 @@ const LINKS = [
   ["/shop", "All sweets", "அனைத்து இனிப்புகள்"], ["/gift-box", "Gift box", "பரிசு பெட்டி"],
   ["/sweets/mysore-pak-in-coimbatore", "Mysore Pak in Coimbatore", "கோயம்புத்தூரில் மைசூர் பாக்"],
   ["/sweets/deepavali-gifting", "Deepavali gifting", "தீபாவளி பரிசுகள்"],
-  ["/policies/shipping", "Shipping", "அனுப்புதல்"], ["/policies/refunds", "Refunds", "பணம் திரும்பப் பெறுதல்"],
+  ["/track", "Track your order", "ஆர்டர் நிலை"], ["/policies/shipping", "Shipping", "அனுப்புதல்"], ["/policies/refunds", "Refunds", "பணம் திரும்பப் பெறுதல்"],
   ["/policies/privacy", "Privacy", "தனியுரிமை"], ["/policies/terms", "Terms", "விதிமுறைகள்"],
 ];
 
