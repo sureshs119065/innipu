@@ -1,4 +1,4 @@
 {
   "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/release", "schedule": "0 * * * *" }]
+  "crons": [{ "path": "/api/cron/release", "schedule": "0 0 * * *" }]
 }
