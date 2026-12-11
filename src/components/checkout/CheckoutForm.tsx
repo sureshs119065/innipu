@@ -43,7 +43,8 @@ export function CheckoutForm() {
   const session = useRef<Session | null>(null);
 
   useEffect(() => {
-    if (useCart.persist.hasHydrated()) setReady(true);
+    // When the browser blocks site storage the cart cannot be read back, and hydration never finishes. Do not wait for it.
+    if (useCart.persist.hasHydrated() || !useCart.persist.getOptions().storage) setReady(true);
     return useCart.persist.onFinishHydration(() => setReady(true));
   }, []);
 

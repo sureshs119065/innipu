@@ -50,5 +50,11 @@
 - Google Analytics: pages are sent without the `?t=` order token. Also add `t` under GA4 Admin → Data streams → Redact data → URL query parameter keys.
 - Run `npm audit --omit=dev` before each release.
 
-## 7. Rollback
+## 7. If the site misbehaves on one computer
+- Open the site with `?lite=1` at the end of the address (for example `https://YOUR_DOMAIN/?lite=1`). That turns the 3D parts off on that computer. If the site then works, the problem was the graphics. Use `?lite=0` to turn 3D back on.
+- Ask that person to press F12, open the Console tab, reload, and send a screenshot of any red errors.
+- Check the browser is up to date, and that "Use graphics acceleration when available" is on (Chrome: Settings > System).
+- Check the browser is not blocking site data or cookies, and that an ad blocker is not blocking the site.
+
+## 8. Rollback
 Vercel → Deployments → pick the last good build → Promote to Production. Database migrations only add things, so older builds still run.

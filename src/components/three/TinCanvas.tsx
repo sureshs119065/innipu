@@ -1,31 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SceneBoundary } from "./SceneBoundary";
+import { canUse3D } from "@/lib/webgl";
 
 const TinScene = dynamic(() => import("./TinScene"), { ssr: false });
-
-class Boundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
 
 export function TinCanvas({ onReady, variant = "ring", className = "absolute inset-0" }: { onReady: () => void; variant?: "ring" | "stage"; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -37,7 +17,7 @@ export function TinCanvas({ onReady, variant = "ring", className = "absolute ins
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const skip = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px), (pointer: coarse)").matches;
-    if (skip || conn?.saveData || !hasWebGL()) {
+    if (skip || conn?.saveData || !canUse3D()) {
       setFailed(true);
       return;
     }
@@ -69,9 +49,9 @@ export function TinCanvas({ onReady, variant = "ring", className = "absolute ins
   return (
     <div ref={host} className={className}>
       {capable && seen && !failed && (
-        <Boundary onError={() => setFailed(true)}>
+        <SceneBoundary onError={() => setFailed(true)}>
           <TinScene visible={visible} onReady={onReady} variant={variant} />
-        </Boundary>
+        </SceneBoundary>
       )}
     </div>
   );

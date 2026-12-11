@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useMonkey } from "@/stores/monkey";
 import { MonkeyStatic } from "./MonkeyStatic";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
+import { canUse3D } from "@/lib/webgl";
 
 // The 3D code (three.js + react-three-fiber) lives in its own lazy chunk.
 const MonkeyScene = dynamic(() => import("./MonkeyScene").then((m) => m.MonkeyScene), { ssr: false });
@@ -16,8 +18,7 @@ type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolea
 function decideMode(): "static" | "3d" {
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "static";
-    const c = document.createElement("canvas");
-    if (!(c.getContext("webgl2") || c.getContext("webgl"))) return "static";
+    if (!canUse3D()) return "static";
     const n = navigator as Nav;
     const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
     if (n.connection?.saveData) return "static";
@@ -50,7 +51,9 @@ export function MonkeyMascot() {
   return (
     <div className="pointer-events-none fixed inset-0 z-30">
       <div aria-hidden className="absolute inset-0">
-        <MonkeyScene layerRef={layerRef} bubbleRef={bubbleRef} hitRef={hitRef} />
+        <SceneBoundary onError={() => useMonkey.getState().setMode("static")}>
+          <MonkeyScene layerRef={layerRef} bubbleRef={bubbleRef} hitRef={hitRef} />
+        </SceneBoundary>
       </div>
       <div ref={layerRef} aria-hidden className="absolute inset-0 overflow-hidden" />
       <div
