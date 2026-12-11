@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { selectSubtotal, useCart, type CartLine } from "@/stores/cart";
+import { useShippingSettings } from "@/lib/use-shipping";
 import { formatINR } from "@/lib/format";
-import { COD_FEE_PAISE, STATES } from "@/lib/checkout/constants";
+import { STATES } from "@/lib/checkout/constants";
 import { inr, trackEvent } from "@/lib/analytics";
 import { payWithRazorpay } from "@/lib/razorpay/client";
 import type { QuoteResponse } from "@/types/checkout";
@@ -25,14 +26,17 @@ function toApiLines(lines: CartLine[]) {
   );
 }
 
-export function CheckoutForm() {
+export type SavedAddress = { full_name: string; phone: string; email: string; line1: string; line2: string | null; town: string; state: string; pincode: string };
+
+export function CheckoutForm({ saved }: { saved?: SavedAddress | null }) {
   const router = useRouter();
+  const COD_FEE_PAISE = useShippingSettings().codFeePaise;
   const lines = useCart((s) => s.lines);
   const clear = useCart((s) => s.clear);
   const localSubtotal = useCart(selectSubtotal);
   const [ready, setReady] = useState(false);
 
-  const [f, setF] = useState({ name: "", phone: "", email: "", line1: "", line2: "", town: "", state: "Tamil Nadu", pincode: "", giftMessage: "" });
+  const [f, setF] = useState({ name: saved?.full_name ?? "", phone: saved?.phone ?? "", email: saved?.email ?? "", line1: saved?.line1 ?? "", line2: saved?.line2 ?? "", town: saved?.town ?? "", state: saved?.state ?? "Tamil Nadu", pincode: saved?.pincode ?? "", giftMessage: "" });
   const [method, setMethod] = useState<Method>("upi");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<string | null>(null);

@@ -272,6 +272,17 @@ export async function toggleCoupon(fd: FormData) {
   return back("/admin/coupons", "ok", "Updated");
 }
 
+// ---------- shipping ----------
+export async function saveShippingSettings(fd: FormData) {
+  const sb = await db();
+  const n = (k: string) => Math.round(Number(str(fd, k)) * 100);
+  const flat = n("flat"), free = n("free_min"), cod = n("cod_fee");
+  if ([flat, free, cod].some((v) => !Number.isFinite(v) || v < 0 || v > 10_000_000)) return back("/admin/shipping", "error", "Enter valid amounts");
+  const { error } = await sb.from("shipping_settings").upsert({ id: 1, flat_shipping_paise: flat, free_shipping_min_paise: free, cod_fee_paise: cod, updated_at: new Date().toISOString() });
+  if (error) return back("/admin/shipping", "error", "Could not save. Run the 0007 migration first.");
+  return back("/admin/shipping", "ok", "Shipping charges saved");
+}
+
 // ---------- reviews ----------
 export async function moderateReview(fd: FormData) {
   const sb = await db();

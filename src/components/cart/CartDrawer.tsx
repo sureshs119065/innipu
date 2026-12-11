@@ -7,7 +7,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { selectSubtotal, useCart } from "@/stores/cart";
 import { formatINR } from "@/lib/format";
 import { MAX_LINE_QTY } from "@/lib/shop/constants";
-import { FREE_SHIPPING_MIN_PAISE } from "@/lib/checkout/constants";
+import { useShippingSettings } from "@/lib/use-shipping";
 
 export function CartDrawer() {
   const lines = useCart((s) => s.lines);
@@ -16,6 +16,7 @@ export function CartDrawer() {
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const subtotal = useCart(selectSubtotal);
+  const FREE_SHIPPING_MIN_PAISE = useShippingSettings().freeMinPaise;
 
   useEffect(() => {
     void useCart.persist.rehydrate();
@@ -23,7 +24,7 @@ export function CartDrawer() {
 
   const close = () => setOpen(false);
   const toFree = Math.max(0, FREE_SHIPPING_MIN_PAISE - subtotal);
-  const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_MIN_PAISE) * 100));
+  const pct = Math.min(100, FREE_SHIPPING_MIN_PAISE ? Math.round((subtotal / FREE_SHIPPING_MIN_PAISE) * 100) : 100);
 
   return (
     <Sheet

@@ -1,11 +1,9 @@
+import { getShippingSettings } from "@/lib/settings";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { BOX_FEE_PAISE, BOX_PACK_G, BOX_SIZES } from "@/lib/shop/constants";
 import {
   BOX_FEE_GST_RATE,
-  COD_FEE_PAISE,
   COD_MAX_PAISE,
-  FLAT_SHIPPING_PAISE,
-  FREE_SHIPPING_MIN_PAISE,
 } from "@/lib/checkout/constants";
 import { checkDelivery } from "@/lib/checkout/delivery";
 import type { QuoteInput } from "@/lib/validators/checkout";
@@ -137,8 +135,9 @@ export async function buildQuote(input: QuoteInput): Promise<Quote> {
   }
 
   const afterDiscount = subtotal - discount;
-  const baseShipping = afterDiscount >= FREE_SHIPPING_MIN_PAISE ? 0 : FLAT_SHIPPING_PAISE;
-  const codFee = input.method === "cod" ? COD_FEE_PAISE : 0;
+  const ship = await getShippingSettings();
+  const baseShipping = afterDiscount >= ship.freeMinPaise ? 0 : ship.flatPaise;
+  const codFee = input.method === "cod" ? ship.codFeePaise : 0;
   const total = afterDiscount + baseShipping + codFee;
 
   if (!blocked && input.method === "cod") {
