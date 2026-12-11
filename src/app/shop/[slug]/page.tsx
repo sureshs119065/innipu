@@ -9,7 +9,8 @@ import { ProductGallery } from "@/components/shop/ProductGallery";
 import { PurchasePanel } from "@/components/shop/PurchasePanel";
 import { Reviews } from "@/components/shop/Reviews";
 import { cleanDescription } from "@/lib/format";
-import { getProductBySlug, getReviewStats } from "@/lib/shop/queries";
+import { ProductCard } from "@/components/shop/ProductCard";
+import { getCatalog, getProductBySlug, getReviewStats } from "@/lib/shop/queries";
 
 type Params = Promise<{ slug: string }>;
 
@@ -28,6 +29,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   const p = await getProductBySlug((await params).slug);
   if (!p) notFound();
   const stats = await getReviewStats(p.id);
+  const all = await getCatalog();
+  const similar = [...all.filter((x) => x.id !== p.id && x.type === p.type && x.flavor === p.flavor), ...all.filter((x) => x.id !== p.id && x.type === p.type && x.flavor !== p.flavor), ...all.filter((x) => x.id !== p.id && x.type !== p.type)]
+    .filter((x, n, a) => a.findIndex((y) => y.id === x.id) === n)
+    .slice(0, 4);
   const prices = p.variants.map((v) => v.pricePaise);
   const inStock = p.variants.some((v) => v.availableQty > 0);
 
@@ -111,6 +116,15 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       </div>
       </div>
+
+      {similar.length > 0 && (
+        <section className="mt-12" aria-labelledby="similar-h">
+          <h2 id="similar-h" className="mb-4 font-display text-3xl font-extrabold">Similar sweets</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {similar.map((x) => <ProductCard key={x.id} product={x} />)}
+          </div>
+        </section>
+      )}
 
       <Reviews productId={p.id} />
     </div>
