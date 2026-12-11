@@ -1,4 +1,4 @@
-# INIPPU: Vercel deployment
+# Mother Select: Vercel deployment
 
 ## 1. Supabase (production project)
 1. Create a project in the Mumbai region (ap-south-1).

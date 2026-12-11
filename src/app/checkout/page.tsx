@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 
 export const metadata: Metadata = {
-  title: "Checkout | INIPPU",
+  title: "Checkout | Mother Select",
   robots: { index: false, follow: false },
 };
 

@@ -19,7 +19,7 @@ export function FestivalCountdown({ festival: f }: { festival: Festival }) {
     return <p className="mt-3 text-base font-semibold">Order by {lastOrder} for {f.name}.</p>;
   }
   if (now > cutoff) {
-    const help = waLink(`Hi INIPPU, can you still deliver for ${f.name}?`);
+    const help = waLink(`Hi Mother Select, can you still deliver for ${f.name}?`);
     return (
       <p className="mt-3 text-base font-semibold" role="status">
         The regular cut-off for {f.name} was {lastOrder}.{" "}

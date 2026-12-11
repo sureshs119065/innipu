@@ -5,7 +5,7 @@ import { getSessionUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/public";
 import { safeNext } from "@/lib/validators/account";
 
-export const metadata: Metadata = { title: "Log in | INIPPU", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Log in | Mother Select", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;

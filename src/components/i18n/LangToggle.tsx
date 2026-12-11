@@ -7,7 +7,7 @@ export function LangToggle() {
   const { lang, setLang } = useLang();
   useEffect(() => {
     try {
-      if (localStorage.getItem("inippu-lang") === "ta") setLang("ta");
+      if (localStorage.getItem("mother-select-lang") === "ta") setLang("ta");
     } catch {}
   }, [setLang]);
   return (

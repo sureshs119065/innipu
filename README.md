@@ -1,4 +1,4 @@
-# inippu
+# Mother Select
 
 Online sweet shop: Next.js 15, React 19, Supabase, Razorpay, Shiprocket.
 

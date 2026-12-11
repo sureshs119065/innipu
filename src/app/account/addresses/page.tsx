@@ -6,7 +6,7 @@ import { deleteAddress, makeDefaultAddress } from "@/app/account/actions";
 import { requireUser } from "@/lib/auth";
 import { getServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Addresses | INIPPU", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Addresses | Mother Select", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AddressesPage() {

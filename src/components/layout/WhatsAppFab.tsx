@@ -9,7 +9,7 @@ const HIDE_ON = ["/checkout", "/shop/", "/admin", "/order"];
 
 export function WhatsAppFab() {
   const pathname = usePathname();
-  const href = waLink("Hi INIPPU, I have a question about your sweets.");
+  const href = waLink("Hi Mother Select, I have a question about your sweets.");
   if (!href || HIDE_ON.some((p) => pathname.startsWith(p))) return null;
   return (
     <a

@@ -17,8 +17,8 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
-  if (!p) return { title: "Not found | INIPPU" };
-  const desc = `${cleanDescription(p.description)} ${p.town ? `Made in ${p.town}.` : ""} Packed fresh and delivered by INIPPU.`.trim();
+  if (!p) return { title: "Not found | Mother Select" };
+  const desc = `${cleanDescription(p.description)} ${p.town ? `Made in ${p.town}.` : ""} Packed fresh and delivered by Mother Select.`.trim();
   return pageMeta(p.name, desc, `/shop/${p.slug}`, p.imageUrl);
 }
 
@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     name: p.name,
     description: cleanDescription(p.description),
     sku: p.variants[0].sku,
-    brand: { "@type": "Brand", name: "INIPPU" },
+    brand: { "@type": "Brand", name: "Mother Select" },
     url: `${SITE}/shop/${p.slug}`,
     ...(p.imageUrl ? { image: [p.imageUrl] } : {}),
     offers: {

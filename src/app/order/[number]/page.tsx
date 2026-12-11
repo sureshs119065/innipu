@@ -6,7 +6,7 @@ import { getAdminClient } from "@/lib/supabase/admin";
 import { formatINR } from "@/lib/format";
 import { waLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Your order | INIPPU", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Your order | Mother Select", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const STATUS: Record<string, string> = {
@@ -41,7 +41,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!o) notFound();
   const a = o.shipping_address;
   const waiting = o.status === "pending" && o.payment_method !== "cod";
-  const help = waLink(`Hi INIPPU, I need help with order ${o.order_number}.`);
+  const help = waLink(`Hi Mother Select, I need help with order ${o.order_number}.`);
   const track = o.shipments.find((s) => s.tracking_url || s.awb_code);
 
   return (

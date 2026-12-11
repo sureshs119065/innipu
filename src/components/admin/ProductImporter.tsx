@@ -89,7 +89,7 @@ export function ProductImporter() {
       </ol>
 
       <div className="flex flex-wrap gap-2">
-        <a href={TEMPLATE_HREF} download="inippu-products-template.csv" className={`${btn} border border-ink/25`}>
+        <a href={TEMPLATE_HREF} download="mother-select-products-template.csv" className={`${btn} border border-ink/25`}>
           <Download size={18} aria-hidden /> Download template
         </a>
         <label className={`${btn} cursor-pointer border border-ink/25`}>

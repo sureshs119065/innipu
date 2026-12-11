@@ -7,10 +7,10 @@ export const ogImage = (title: string) => `/og?title=${encodeURIComponent(title)
 export function pageMeta(title: string, description: string, path: string, image?: string | null): Metadata {
   const images = [image || ogImage(title)];
   return {
-    title: `${title} | INIPPU`,
+    title: `${title} | Mother Select`,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, siteName: "INIPPU", locale: "en_IN", type: "website", images },
+    openGraph: { title, description, url: path, siteName: "Mother Select", locale: "en_IN", type: "website", images },
     twitter: { card: "summary_large_image", title, description, images },
   };
 }

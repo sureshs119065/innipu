@@ -78,7 +78,7 @@ export const useCart = create<CartState>()(
       clear: () => set({ lines: [] }),
     }),
     {
-      name: "inippu-cart",
+      name: "mother-select-cart",
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ lines: s.lines }),

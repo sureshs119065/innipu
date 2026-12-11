@@ -25,7 +25,7 @@ export function PurchasePanel({ product: p }: { product: Product }) {
   const soldOut = v.availableQty <= 0;
   const fssai = process.env.NEXT_PUBLIC_FSSAI_NUMBER;
   const waHref = waLink(
-    `Hi INIPPU, I'd like to order ${p.name} (${v.label}) x ${qty}, ${formatINR(v.pricePaise * qty)}.${SITE_URL ? ` ${SITE_URL}/shop/${p.slug}` : ""}`,
+    `Hi Mother Select, I'd like to order ${p.name} (${v.label}) x ${qty}, ${formatINR(v.pricePaise * qty)}.${SITE_URL ? ` ${SITE_URL}/shop/${p.slug}` : ""}`,
   );
   const off = v.mrpPaise > v.pricePaise ? Math.round((1 - v.pricePaise / v.mrpPaise) * 100) : 0;
 

@@ -8,7 +8,7 @@ import { getServerClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/format";
 import { formatDate, ORDER_STATUS, statusTone } from "@/lib/order-status";
 
-export const metadata: Metadata = { title: "Account | INIPPU", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Account | Mother Select", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {

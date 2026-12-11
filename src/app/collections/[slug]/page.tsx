@@ -24,7 +24,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const f = FESTIVALS.find((x) => x.slug === slug);
-  if (!f) return { title: "Not found | INIPPU" };
+  if (!f) return { title: "Not found | Mother Select" };
   return pageMeta(`${f.name} sweets`, `${f.tagline} South Indian sweets for ${f.name}, made with real ghee.`, `/collections/${f.slug}`);
 }
 

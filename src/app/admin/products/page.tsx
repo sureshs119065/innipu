@@ -7,13 +7,17 @@ import { saveProduct, toggleProduct } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 
+type StockRow = { variants: { batches: { qty_on_hand: number; qty_reserved: number; expires_on: string }[] }[] };
+
 export default async function AdminProducts({ searchParams }: { searchParams: SP }) {
   await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q).trim();
-  let query = getAdminClient().from("products").select("id,name,slug,is_active,is_demo,town,image_url,variants(id)").order("name");
+  let query = getAdminClient().from("products").select("id,name,slug,is_active,is_demo,town,image_url,variants(id,batches(qty_on_hand,qty_reserved,expires_on))").order("name");
   if (q) query = query.ilike("name", `%${q.replace(/[%_,]/g, "")}%`);
   const { data } = await query;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const stockOf = (p: StockRow) => p.variants.reduce((n, v) => n + v.batches.filter((b) => b.expires_on > today).reduce((m, b) => m + b.qty_on_hand - b.qty_reserved, 0), 0);
 
   return (
     <div className="space-y-4">
@@ -44,7 +48,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
             <Link href={`/admin/products/${p.id}`} className="min-w-0 flex-1">
               <span className="block truncate font-semibold underline-offset-2 hover:underline">{p.name}</span>
               <span className="block text-sm text-ink/70">
-                {p.variants.length} {p.variants.length === 1 ? "size" : "sizes"}{p.town ? ` · ${p.town}` : ""}{p.is_demo ? " · demo" : ""}{p.is_active ? "" : " · hidden"}
+                {p.variants.length} {p.variants.length === 1 ? "size" : "sizes"} · {stockOf(p as unknown as StockRow)} in stock{p.town ? ` · ${p.town}` : ""}{p.is_demo ? " · demo" : ""}{p.is_active ? "" : " · hidden"}
               </span>
             </Link>
             <Link href={`/admin/products/${p.id}`} className="inline-flex min-h-touch items-center gap-1.5 rounded-full bg-flavor-mysore px-4 text-base font-semibold text-ink">

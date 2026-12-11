@@ -18,9 +18,9 @@ export const organizationLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE}/#organization`,
-  name: "INIPPU",
+  name: "Mother Select",
   url: SITE,
-  logo: `${SITE}/og?title=INIPPU`,
+  logo: `${SITE}/logo.png`,
   ...(BUSINESS.phone ? { telephone: BUSINESS.phone } : {}),
 };
 
@@ -29,9 +29,9 @@ export const localBusinessLd = BUSINESS.street
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       "@id": `${SITE}/#store`,
-      name: "INIPPU",
+      name: "Mother Select",
       url: SITE,
-      image: `${SITE}/og?title=INIPPU`,
+      image: `${SITE}/og?title=Mother%20Select`,
       parentOrganization: { "@id": `${SITE}/#organization` },
       address: {
         "@type": "PostalAddress",

@@ -33,7 +33,7 @@ insert into _demo values
   ('rava-laddu',           'Rava Laddu',           'laddu', 'pack', 'Madurai', 'Demo Maami Kitchen', 18000, 250, 'Semolina laddu with coconut and cashew.'),
   ('dry-fruit-laddu',      'Dry Fruit Laddu',      'laddu', 'pack', 'Madurai', 'Demo Maami Kitchen', 32000, 250, 'Dates, nuts and seeds, no refined sugar.'),
   ('mini-petti',           'Mini Petti',           'petti', 'tin', 'Coimbatore', 'Demo Kovai Sweets', 44900, 250, 'A pocket tin with four sweets.'),
-  ('classic-petti',        'Classic Petti',        'petti', 'tin', 'Coimbatore', 'Demo Kovai Sweets', 84900, 500, 'Five sweets in the signature INIPPU tin.'),
+  ('classic-petti',        'Classic Petti',        'petti', 'tin', 'Coimbatore', 'Demo Kovai Sweets', 84900, 500, 'Five sweets in the signature Mother Select tin.'),
   ('festive-petti',        'Festive Petti',        'petti', 'tin', 'Coimbatore', 'Demo Kovai Sweets', 159900, 1000, 'The big festival tin with six sweets.'),
   ('mysore-pak-gift-tin',  'Mysore Pak Gift Tin',  'petti', 'tin', 'Mysuru', 'Demo Guru Sweets', 59900, 500, 'Three kinds of Mysore Pak in one gift tin.');
 

@@ -28,6 +28,61 @@ const refreshShop = (slug?: string) => {
   if (slug) revalidatePath(`/shop/${slug}`);
 };
 
+const istDay = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+/** Only accept return paths that point at a product page or the stock page. */
+const returnTo = (fd: FormData, fallback: string) => {
+  const ret = str(fd, "return_to");
+  return /^\/admin\/products\/[0-9a-f-]{36}$/i.test(ret) || ret === "/admin/stock" ? ret : fallback;
+};
+
+type Sb = Awaited<ReturnType<typeof db>>;
+
+/**
+ * Makes the sellable stock of one size equal to `target`.
+ * Adding goes to the batch that expires last (or a new batch if none is left); removing takes from the batches that expire first.
+ * Reserved units (held by open orders) are never touched, so the target cannot go below what is reserved.
+ */
+async function applyStock(sb: Sb, variantId: string, target: number): Promise<{ ok: true } | { ok: false; error: string }> {
+  const today = istDay(Date.now());
+  const { data, error } = await sb.from("batches").select("id,expires_on,qty_on_hand,qty_reserved").eq("variant_id", variantId);
+  if (error) return { ok: false, error: "Could not read the current stock" };
+  const live = (data ?? []).filter((b) => b.expires_on > today).sort((a, b) => a.expires_on.localeCompare(b.expires_on));
+  const current = live.reduce((n, b) => n + b.qty_on_hand - b.qty_reserved, 0);
+  let delta = target - current;
+  if (delta === 0) return { ok: true };
+
+  if (delta > 0) {
+    const last = live[live.length - 1];
+    if (last) {
+      const { error: e } = await sb.from("batches").update({ qty_on_hand: last.qty_on_hand + delta }).eq("id", last.id);
+      return e ? { ok: false, error: "Could not update the stock" } : { ok: true };
+    }
+    const { data: v } = await sb.from("variants").select("products(shelf_life_days)").eq("id", variantId).single();
+    const shelf = (v as unknown as { products: { shelf_life_days: number } | null } | null)?.products?.shelf_life_days ?? 15;
+    const stamp = new Date(Date.now() + 5.5 * 3600e3).toISOString();
+    const code = `ADJ-${stamp.slice(0, 10).replace(/-/g, "")}-${stamp.slice(11, 19).replace(/:/g, "")}`;
+    const { error: e } = await sb.from("batches").insert({
+      variant_id: variantId,
+      batch_code: code,
+      made_on: today,
+      expires_on: istDay(Date.now() + shelf * 86_400_000),
+      qty_on_hand: delta,
+    });
+    return e ? { ok: false, error: "Could not add the stock" } : { ok: true };
+  }
+
+  delta = -delta;
+  for (const b of live) {
+    if (delta <= 0) break;
+    const take = Math.min(b.qty_on_hand - b.qty_reserved, delta);
+    if (take <= 0) continue;
+    const { error: e } = await sb.from("batches").update({ qty_on_hand: b.qty_on_hand - take }).eq("id", b.id);
+    if (e) return { ok: false, error: "Could not reduce the stock" };
+    delta -= take;
+  }
+  return delta > 0 ? { ok: false, error: "Some of that stock is reserved for open orders, so it could not go any lower" } : { ok: true };
+}
+
 // ---------- products ----------
 export async function saveProduct(fd: FormData) {
   const sb = await db();
@@ -71,26 +126,42 @@ export async function saveVariant(fd: FormData) {
   const p = variantSchema.safeParse(form(fd));
   const path = `/admin/products/${str(fd, "product_id")}`;
   if (!p.success) return back(path, "error", issue(p.error));
-  const { id, price, mrp, ...rest } = p.data;
+  const { id, price, mrp, stock, ...rest } = p.data;
   const row = { ...rest, price_paise: price, mrp_paise: mrp };
-  const { error } = id ? await sb.from("variants").update(row).eq("id", id) : await sb.from("variants").insert(row);
-  if (error) return back(path, "error", error.code === "23505" ? "That SKU is taken" : "Could not save the variant");
+  const res = id
+    ? await sb.from("variants").update(row).eq("id", id).select("id").single()
+    : await sb.from("variants").insert(row).select("id").single();
+  if (res.error) return back(path, "error", res.error.code === "23505" ? "That SKU is taken" : "Could not save the variant");
   const { data: prod } = await sb.from("products").select("slug").eq("id", rest.product_id).single();
+  if (stock !== null) {
+    const st = await applyStock(sb, res.data.id, stock);
+    refreshShop(prod?.slug);
+    if (!st.ok) return back(path, "error", `Size saved, but stock was not changed: ${st.error}`);
+    return back(path, "ok", id ? "Size, price and stock saved" : "Size added");
+  }
   refreshShop(prod?.slug);
-  return back(path, "ok", "Variant saved");
+  return back(path, "ok", id ? "Size and price saved" : "Size added. Now add its stock.");
+}
+
+/** Sets the sellable stock of one size to an exact number. */
+export async function setVariantStock(fd: FormData) {
+  const sb = await db();
+  const to = returnTo(fd, "/admin/stock");
+  const qty = Number(str(fd, "qty"));
+  if (!Number.isInteger(qty) || qty < 0 || qty > 100000) return back(to, "error", "Enter a whole number, 0 or more");
+  const res = await applyStock(sb, str(fd, "variant_id"), qty);
+  if (!res.ok) return back(to, "error", res.error);
+  refreshShop();
+  return back(to, "ok", `Stock set to ${qty}`);
 }
 
 // ---------- stock and batches ----------
 export async function addBatch(fd: FormData) {
   const sb = await db();
   const p = batchSchema.safeParse(form(fd));
-  if (!p.success) {
-    const ret = str(fd, "return_to");
-    return back(/^\/admin\/products\/[0-9a-f-]{36}$/i.test(ret) ? ret : "/admin/stock", "error", issue(p.error));
-  }
+  const to = returnTo(fd, "/admin/stock");
+  if (!p.success) return back(to, "error", issue(p.error));
   const { qty, ...row } = p.data;
-  const ret = str(fd, "return_to");
-  const to = /^\/admin\/products\/[0-9a-f-]{36}$/i.test(ret) ? ret : "/admin/stock";
   const { error } = await sb.from("batches").insert({ ...row, qty_on_hand: qty });
   if (error) return back(to, "error", error.code === "23505" ? "Batch code already used for this variant" : "Could not add the batch");
   refreshShop();
@@ -99,20 +170,22 @@ export async function addBatch(fd: FormData) {
 
 export async function setBatchQty(fd: FormData) {
   const sb = await db();
+  const to = returnTo(fd, "/admin/stock");
   const qty = Number(str(fd, "qty"));
-  if (!Number.isInteger(qty) || qty < 0 || qty > 100000) return back("/admin/stock", "error", "Enter a whole number");
+  if (!Number.isInteger(qty) || qty < 0 || qty > 100000) return back(to, "error", "Enter a whole number");
   const { error } = await sb.from("batches").update({ qty_on_hand: qty }).eq("id", str(fd, "id"));
-  if (error) return back("/admin/stock", "error", "Quantity cannot go below what is reserved");
+  if (error) return back(to, "error", "Quantity cannot go below what is reserved");
   refreshShop();
-  return back("/admin/stock", "ok", "Stock updated");
+  return back(to, "ok", "Stock updated");
 }
 
 export async function deleteBatch(fd: FormData) {
   const sb = await db();
+  const to = returnTo(fd, "/admin/stock");
   const { error, count } = await sb.from("batches").delete({ count: "exact" }).eq("id", str(fd, "id")).eq("qty_reserved", 0);
-  if (error || !count) return back("/admin/stock", "error", "Batches with reserved stock cannot be deleted");
+  if (error || !count) return back(to, "error", "Batches with reserved stock cannot be deleted");
   refreshShop();
-  return back("/admin/stock", "ok", "Batch deleted");
+  return back(to, "ok", "Batch deleted");
 }
 
 // ---------- orders ----------

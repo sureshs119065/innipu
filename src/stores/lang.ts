@@ -8,7 +8,7 @@ export const useLang = create<{ lang: Lang; setLang: (lang: Lang) => void }>((se
     set({ lang });
     document.documentElement.lang = lang;
     try {
-      localStorage.setItem("inippu-lang", lang);
+      localStorage.setItem("mother-select-lang", lang);
     } catch {}
   },
 }));

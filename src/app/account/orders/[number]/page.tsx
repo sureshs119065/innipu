@@ -12,7 +12,7 @@ import { formatINR } from "@/lib/format";
 import { formatDate, ORDER_STATUS, SHIP_STATUS } from "@/lib/order-status";
 import type { FlavorSlug } from "@/types/shop";
 
-export const metadata: Metadata = { title: "Order | INIPPU", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Order | Mother Select", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 type Item = {

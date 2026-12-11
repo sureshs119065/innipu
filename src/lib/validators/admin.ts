@@ -38,6 +38,12 @@ export const variantSchema = z
     price: rupees,
     mrp: rupees,
     gst_rate: z.coerce.number().min(0).max(28),
+    /** Optional. When filled in, available stock for this size is set to this number. */
+    stock: z
+      .string()
+      .optional()
+      .transform((v) => (v === undefined || v.trim() === "" ? null : Number(v)))
+      .pipe(z.number().int("Stock must be a whole number").min(0).max(100000).nullable()),
     is_active: check,
   })
   .refine((v) => v.mrp >= v.price, { message: "MRP must be at least the price" });

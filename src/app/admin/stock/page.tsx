@@ -1,5 +1,5 @@
 import { Banner, Btn, Card, Field, one, Pill, type SP } from "@/components/admin/ui";
-import { addBatch, deleteBatch, setBatchQty } from "@/app/admin/actions";
+import { addBatch, deleteBatch, setBatchQty, setVariantStock } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/order-status";
@@ -60,6 +60,13 @@ export default async function AdminStock({ searchParams }: { searchParams: SP })
                 {v.available} available{v.reserved ? ` · ${v.reserved} reserved` : ""}
               </p>
             </div>
+            <form action={setVariantStock} className="mt-3 flex flex-wrap items-center gap-2">
+              <input type="hidden" name="variant_id" value={v.id} />
+              <input type="hidden" name="return_to" value="/admin/stock" />
+              <label className="text-sm font-medium" htmlFor={`set-${v.id}`}>Set stock to</label>
+              <input id={`set-${v.id}`} className="field w-28" name="qty" type="number" min={0} defaultValue={v.available} />
+              <Btn tone="ghost">Update stock</Btn>
+            </form>
             {v.batches.length > 0 && (
               <ul className="mt-3 space-y-2">
                 {v.batches.sort((a, b) => a.expires_on.localeCompare(b.expires_on)).map((b) => {

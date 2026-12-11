@@ -1,4 +1,4 @@
--- INIPPU schema. Money is stored in paise (integer). Prices are GST-inclusive; tax_paise is the included GST portion.
+-- Mother Select schema. Money is stored in paise (integer). Prices are GST-inclusive; tax_paise is the included GST portion.
 
 create extension if not exists pgcrypto;
 

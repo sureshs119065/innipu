@@ -13,7 +13,7 @@ export function Hero({ cards = [] }: { cards?: CardData[] }) {
       <div aria-hidden className="peaks -z-10" />
       <div aria-hidden className="peaks mirror -z-10" />
       <div aria-hidden className="mist -z-10" />
-      <h1 className="sr-only">INIPPU. Chikkis, candies and sweet balls, packed fresh.</h1>
+      <h1 className="sr-only">Mother Select. Chikkis, candies and sweet balls, packed fresh.</h1>
       <div className="relative my-auto">
         <div className="absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 space-y-2">
           <Marquee text="OPEN A BOX OF HOME" className={`${big} text-cream`} />

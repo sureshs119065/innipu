@@ -3,17 +3,19 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Banner, Btn, Card, Check, Field, one, type SP } from "@/components/admin/ui";
 import { ProductFields, type ProductRow } from "@/components/admin/ProductFields";
-import { addBatch, deleteProduct, saveProduct, saveVariant } from "@/app/admin/actions";
+import { addBatch, deleteBatch, deleteProduct, saveProduct, saveVariant, setBatchQty } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { formatINR } from "@/lib/format";
+import { formatDate } from "@/lib/order-status";
 
-type V = { id: string; sku: string; label: string; weight_g: number; price_paise: number; mrp_paise: number; gst_rate: number; is_active: boolean; batches: { qty_on_hand: number; qty_reserved: number }[] };
+type B = { id: string; batch_code: string; made_on: string; expires_on: string; qty_on_hand: number; qty_reserved: number };
+type V = { id: string; sku: string; label: string; weight_g: number; price_paise: number; mrp_paise: number; gst_rate: number; is_active: boolean; batches: B[] };
 
 const IST_MS = 5.5 * 3600 * 1000;
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-function VariantFields({ productId, v }: { productId: string; v?: V }) {
+function VariantFields({ productId, v, stock }: { productId: string; v?: V; stock?: number }) {
   return (
     <>
       <input type="hidden" name="product_id" value={productId} />
@@ -25,6 +27,7 @@ function VariantFields({ productId, v }: { productId: string; v?: V }) {
         <Field label="Price ₹" name="price" type="number" step="0.01" min={0} required defaultValue={v ? v.price_paise / 100 : ""} />
         <Field label="MRP ₹" name="mrp" type="number" step="0.01" min={0} required defaultValue={v ? v.mrp_paise / 100 : ""} />
         <Field label="GST %" name="gst_rate" type="number" step="0.01" min={0} max={28} required defaultValue={v?.gst_rate ?? 5} />
+        <Field label="Stock available (packs)" name="stock" type="number" step={1} min={0} defaultValue={stock ?? ""} placeholder="0" />
       </div>
       <Check label="Active" name="is_active" defaultChecked={v?.is_active ?? true} />
     </>
@@ -38,7 +41,7 @@ export default async function AdminProduct({ params, searchParams }: { params: P
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data } = await getAdminClient()
     .from("products")
-    .select("id,name,slug,description,flavor,type,town,origin_shop,ingredients,allergens,dietary,shelf_life_days,image_url,gallery,is_active,variants(id,sku,label,weight_g,price_paise,mrp_paise,gst_rate,is_active,batches(qty_on_hand,qty_reserved))")
+    .select("id,name,slug,description,flavor,type,town,origin_shop,ingredients,allergens,dietary,shelf_life_days,image_url,gallery,is_active,variants(id,sku,label,weight_g,price_paise,mrp_paise,gst_rate,is_active,batches(id,batch_code,made_on,expires_on,qty_on_hand,qty_reserved))")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -47,7 +50,8 @@ export default async function AdminProduct({ params, searchParams }: { params: P
   const today = isoDay(now);
   const bestBefore = isoDay(now + p.shelf_life_days * 86_400_000);
   const batchCode = `B-${today.replace(/-/g, "")}-${new Date(now).toISOString().slice(11, 19).replace(/:/g, "")}`;
-  const avail = (v: V) => v.batches.reduce((n, b) => n + b.qty_on_hand - b.qty_reserved, 0);
+  // Same rule as the shop: expired batches do not count as sellable stock.
+  const avail = (v: V) => v.batches.filter((b) => b.expires_on > today).reduce((n, b) => n + b.qty_on_hand - b.qty_reserved, 0);
 
   return (
     <div className="space-y-4">
@@ -63,34 +67,73 @@ export default async function AdminProduct({ params, searchParams }: { params: P
       </Card>
 
       <Card title="Sizes, prices and stock">
-        <ul className="space-y-2">
-          {p.variants.map((v) => (
-            <li key={v.id} className="rounded-2xl bg-ink/5 p-4">
-              <details>
-                <summary className="flex min-h-touch cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 text-base">
+        <ul className="space-y-3">
+          {p.variants.map((v) => {
+            const back = `/admin/products/${p.id}`;
+            const batches = [...v.batches].sort((x, y) => x.expires_on.localeCompare(y.expires_on));
+            return (
+              <li key={v.id} className="rounded-2xl bg-ink/5 p-4">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
                   <span className="font-semibold">{v.label}</span>
                   <span className="text-ink/70">{v.sku} · {formatINR(v.price_paise)}{v.is_active ? "" : " · inactive"}</span>
                   <span className={`ml-auto rounded-full px-3 py-0.5 text-sm font-semibold ${avail(v) > 0 ? "bg-silk-400" : "bg-flavor-halwa"}`}>{avail(v)} in stock</span>
-                </summary>
-                <form action={saveVariant} className="mt-3 space-y-3"><VariantFields productId={p.id} v={v} /><Btn>Save size and price</Btn></form>
-                <form action={addBatch} className="mt-4 grid gap-3 border-t border-ink/10 pt-4 md:grid-cols-4">
-                  <input type="hidden" name="variant_id" value={v.id} />
-                  <input type="hidden" name="return_to" value={`/admin/products/${p.id}`} />
-                  <Field label="Add stock (jars)" name="qty" type="number" min={1} required />
-                  <Field label="Made on" name="made_on" type="date" required defaultValue={today} />
-                  <Field label="Best before" name="expires_on" type="date" required defaultValue={bestBefore} />
-                  <input type="hidden" name="batch_code" value={batchCode} />
-                  <div className="flex items-end"><Btn tone="ghost">Add stock</Btn></div>
+                </div>
+
+                <form action={saveVariant} className="mt-3 space-y-3">
+                  <VariantFields productId={p.id} v={v} stock={avail(v)} />
+                  <Btn>Save size, price and stock</Btn>
                 </form>
-              </details>
-            </li>
-          ))}
+
+                <details className="mt-4 border-t border-ink/10 pt-3">
+                  <summary className="flex min-h-touch cursor-pointer items-center font-semibold text-silk-700">Batches and expiry dates ({batches.length})</summary>
+                  {batches.length === 0 && <p className="mt-2 text-sm text-ink/70">No batches yet. Set the stock above or add a batch below.</p>}
+                  <ul className="mt-2 space-y-2">
+                    {batches.map((b) => {
+                      const expired = b.expires_on <= today;
+                      return (
+                        <li key={b.id} className={`flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 text-base ${expired ? "opacity-60" : ""}`}>
+                          <span className="min-w-[140px] flex-1">
+                            <span className="font-semibold">{b.batch_code}</span>
+                            <span className="block text-sm text-ink/70">
+                              Best before {formatDate(b.expires_on)}{expired ? " · expired" : ""}{b.qty_reserved ? ` · ${b.qty_reserved} reserved` : ""}
+                            </span>
+                          </span>
+                          <form action={setBatchQty} className="flex items-center gap-2">
+                            <input type="hidden" name="id" value={b.id} />
+                            <input type="hidden" name="return_to" value={back} />
+                            <input className="field w-24" name="qty" type="number" min={b.qty_reserved} defaultValue={b.qty_on_hand} aria-label={`On hand for ${b.batch_code}`} />
+                            <Btn tone="ghost">Save</Btn>
+                          </form>
+                          {b.qty_reserved === 0 && (
+                            <form action={deleteBatch}>
+                              <input type="hidden" name="id" value={b.id} />
+                              <input type="hidden" name="return_to" value={back} />
+                              <Btn tone="danger">Delete</Btn>
+                            </form>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <form action={addBatch} className="mt-4 grid gap-3 md:grid-cols-4">
+                    <input type="hidden" name="variant_id" value={v.id} />
+                    <input type="hidden" name="return_to" value={back} />
+                    <Field label="Add a new batch (packs)" name="qty" type="number" min={1} required />
+                    <Field label="Made on" name="made_on" type="date" required defaultValue={today} />
+                    <Field label="Best before" name="expires_on" type="date" required defaultValue={bestBefore} />
+                    <input type="hidden" name="batch_code" value={`${batchCode}-${v.label.replace(/[^A-Za-z0-9]/g, "")}`} />
+                    <div className="flex items-end"><Btn tone="ghost">Add batch</Btn></div>
+                  </form>
+                </details>
+              </li>
+            );
+          })}
         </ul>
         <details className="mt-4">
           <summary className="flex min-h-touch cursor-pointer items-center font-semibold text-silk-700">Add another size</summary>
           <form action={saveVariant} className="mt-3 space-y-3"><VariantFields productId={p.id} /><Btn>Add size</Btn></form>
         </details>
-        <p className="mt-3 text-sm text-ink/70">Open a size to change its price or add stock. To correct or remove an existing batch, use <Link href="/admin/stock" className="underline">Stock & batches</Link>.</p>
+        <p className="mt-3 text-sm text-ink/70">Change the <b>Stock available</b> number and press save to correct the count in one step. Open <b>Batches</b> to edit a single batch or its expiry. The whole list is on <Link href="/admin/stock" className="underline">Stock & batches</Link>.</p>
       </Card>
 
       <Card title="Delete product">

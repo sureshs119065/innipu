@@ -27,10 +27,10 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "INIPPU | South Indian sweets, made with real ghee",
+  title: "Mother Select | South Indian sweets, made with real ghee",
   description:
     "Mysore Pak, Palkova, Halwa and Laddu from the towns that invented them. Real ghee, loud flavor, delivered fresh.",
-  openGraph: { siteName: "INIPPU", locale: "en_IN", type: "website", images: [ogImage("INIPPU")] },
+  openGraph: { siteName: "Mother Select", locale: "en_IN", type: "website", images: [ogImage("Mother Select")] },
 };
 
 export const viewport: Viewport = {

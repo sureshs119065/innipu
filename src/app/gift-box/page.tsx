@@ -10,7 +10,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/public";
 
 export const metadata: Metadata = pageMeta(
   "Build a gift box",
-  "Pick your own mix of Mysore Pak, Palkova, Halwa and Laddu and we pack it in an INIPPU gift box.",
+  "Pick your own mix of Mysore Pak, Palkova, Halwa and Laddu and we pack it in a Mother Select gift box.",
   "/gift-box",
 );
 

@@ -15,10 +15,10 @@ export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(POLICIES).map((slug) => ({ slug }));
 
 const DESCRIPTIONS: Record<string, string> = {
-  shipping: "Delivery times, shelf life limits and delivery charges for INIPPU sweet orders.",
-  refunds: "How to get a replacement or refund for damaged INIPPU sweets.",
-  privacy: "What data INIPPU collects, who receives it and how to correct or delete it.",
-  terms: "Terms for ordering sweets from INIPPU, including prices, availability and allergens.",
+  shipping: "Delivery times, shelf life limits and delivery charges for Mother Select sweet orders.",
+  refunds: "How to get a replacement or refund for damaged Mother Select sweets.",
+  privacy: "What data Mother Select collects, who receives it and how to correct or delete it.",
+  terms: "Terms for ordering sweets from Mother Select, including prices, availability and allergens.",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

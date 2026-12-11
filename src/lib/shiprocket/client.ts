@@ -88,7 +88,7 @@ export async function createShiprocketOrder(o: ShipmentOrder): Promise<{ orderId
       billing_pincode: o.pincode,
       billing_state: o.state,
       billing_country: "India",
-      billing_email: o.email || "noreply@inippu.in",
+      billing_email: o.email || "noreply@motherselect.in",
       billing_phone: o.phone,
       shipping_is_billing: true,
       order_items: o.items.map((i) => ({ name: i.name, sku: i.sku, units: i.units, selling_price: (i.unitPaise / 100).toFixed(2) })),

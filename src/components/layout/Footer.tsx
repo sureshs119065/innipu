@@ -1,6 +1,7 @@
 import { T } from "@/components/i18n/T";
 import { BUSINESS, fullAddress } from "@/lib/business";
 import Link from "next/link";
+import { BrandLogo } from "./BrandLogo";
 
 const LINKS = [
   ["/shop", "All sweets", "அனைத்து இனிப்புகள்"], ["/gift-box", "Gift box", "பரிசு பெட்டி"],
@@ -14,6 +15,7 @@ export function Footer() {
   const fssai = process.env.NEXT_PUBLIC_FSSAI_NUMBER || "pending";
   return (
     <footer className="bg-emerald-silk overflow-hidden px-5 pt-12 text-center text-cream">
+      <div className="mb-6 flex justify-center"><BrandLogo size={112} /></div>
       <nav aria-label="Footer">
         <ul className="flex flex-wrap justify-center gap-x-6">
           {LINKS.map(([href, label, ta]) => <li key={href}><Link href={href} className="flex min-h-touch items-center"><T en={label} ta={ta} /></Link></li>)}
@@ -25,7 +27,7 @@ export function Footer() {
           {BUSINESS.hours && <p className="mt-1"><T en="Hours" ta="நேரம்" />: {BUSINESS.hours}</p>}
           {BUSINESS.phone && <a href={`tel:${BUSINESS.phone}`} className="inline-flex min-h-touch items-center">{BUSINESS.phone}</a>}
           <iframe
-            title="INIPPU on Google Maps"
+            title="Mother Select on Google Maps"
             src={`https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -34,8 +36,8 @@ export function Footer() {
         </div>
       )}
       <p className="mt-6">FSSAI licence no. {fssai}</p>
-      <p className="mt-1">© {new Date().getFullYear()} INIPPU</p>
-      <p aria-hidden className="mt-6 select-none pb-2 font-display text-[27vw] font-extrabold leading-[0.85] text-white">INIPPU</p>
+      <p className="mt-1">© {new Date().getFullYear()} Mother Select</p>
+      <p aria-hidden className="mt-6 select-none pb-2 font-display text-[15vw] font-extrabold leading-[0.9] text-white">Mother Select</p>
     </footer>
   );
 }
