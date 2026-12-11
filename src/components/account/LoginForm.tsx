@@ -56,8 +56,8 @@ export function LoginForm({ next }: { next: string }) {
         <form onSubmit={verify} className="space-y-4">
           <p className="text-base">Code sent to <strong>{email}</strong>. You can also tap the link in the email.</p>
           <label className="block">
-            <span className="label">6-digit code</span>
-            <input className="field tracking-[0.4em]" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+            <span className="label">Code from the email</span>
+            <input className="field tracking-[0.4em]" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
           </label>
           <button disabled={busy} className="pill-btn w-full bg-flavor-mysore text-ink disabled:opacity-60">{busy ? "Checking…" : "Log in"}</button>
           <button type="button" onClick={() => { setStep("email"); setCode(""); }} className="min-h-touch w-full text-base font-medium text-silk-700 underline">
