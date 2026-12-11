@@ -26,9 +26,9 @@ function toApiLines(lines: CartLine[]) {
   );
 }
 
-export type SavedAddress = { full_name: string; phone: string; email: string; line1: string; line2: string | null; town: string; state: string; pincode: string };
+export type SavedAddress = { label?: string | null; full_name: string; phone: string; email: string; line1: string; line2: string | null; town: string; state: string; pincode: string };
 
-export function CheckoutForm({ saved }: { saved?: SavedAddress | null }) {
+export function CheckoutForm({ saved, addresses = [] }: { saved?: SavedAddress | null; addresses?: SavedAddress[] }) {
   const router = useRouter();
   const COD_FEE_PAISE = useShippingSettings().codFeePaise;
   const lines = useCart((s) => s.lines);
@@ -101,6 +101,13 @@ export function CheckoutForm({ saved }: { saved?: SavedAddress | null }) {
     if (method === "cod" && quote && !quote.codAvailable) setMethod("upi");
   }, [method, quote]);
 
+  const [pick, setPick] = useState(0);
+  const useAddress = (i: number) => {
+    const a = addresses[i];
+    if (!a) return;
+    setPick(i);
+    setF((p) => ({ ...p, name: a.full_name, phone: a.phone, email: p.email || a.email, line1: a.line1, line2: a.line2 ?? "", town: a.town, state: a.state, pincode: a.pincode }));
+  };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
@@ -241,6 +248,18 @@ export function CheckoutForm({ saved }: { saved?: SavedAddress | null }) {
 
       <fieldset className="space-y-3">
         <legend className="mb-2 font-display text-2xl font-bold">Delivery address</legend>
+        {addresses.length > 0 && (
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Saved addresses">
+            {addresses.map((a, i) => (
+              <button key={i} type="button" role="radio" aria-checked={pick === i} onClick={() => useAddress(i)}
+                className={`rounded-2xl px-3 py-2 text-left text-sm ring-1 ${pick === i ? "bg-flavor-mysore ring-ink" : "bg-white ring-ink/20"}`}>
+                <span className="block font-semibold">{a.label || a.full_name}</span>
+                <span className="block text-ink/70">{a.line1}, {a.town} {a.pincode}</span>
+              </button>
+            ))}
+            <Link href="/account/addresses" className="rounded-2xl px-3 py-2 text-sm font-semibold text-silk-700 underline">Manage addresses</Link>
+          </div>
+        )}
         <div>
           <label htmlFor="line1" className={label}>Address line 1</label>
           <input id="line1" required minLength={3} maxLength={120} autoComplete="address-line1" value={f.line1} onChange={set("line1")} className={field} />
